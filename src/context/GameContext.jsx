@@ -1,11 +1,35 @@
 // src/context/GameContext.jsx
 // SAKA TIKA Centralized Game State & Carousel Active Module Memory
 // STRICT ZERO EMOJIS POLICY: Only custom vector graphics or lucide-react.
+// Session-scoped storage so closing the app/tab resets all progress back to 0.
 
 import { createContext, useState, useEffect, useCallback, useMemo, useContext } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 const GameContext = createContext();
+
+const STORAGE_KEYS_TO_CLEAR = [
+  "saka_tika_progress",
+  "saka_tika_discovered",
+  "saka_tika_carousel_idx",
+  "saka_tika_menulis_paired_step",
+  "saka_tika_menulis_upper_unlocked",
+  "saka_tika_menulis_lower_unlocked",
+  "saka_tika_bgm",
+  "saka_tika_sfx",
+  "sakatika_intro_shown",
+  "saka_tika_splash_seen",
+];
+
+function clearLegacyLocalProgress() {
+  try {
+    STORAGE_KEYS_TO_CLEAR.forEach((key) => {
+      localStorage.removeItem(key);
+    });
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 // Route-to-module index lookup table for instant synchronization
 export const MODULE_ROUTE_INDEX_MAP = {
@@ -21,9 +45,14 @@ export function GameProvider({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Clear any legacy persistent localStorage progress on app startup
+  useEffect(() => {
+    clearLegacyLocalProgress();
+  }, []);
+
   const [moduleProgress, setModuleProgress] = useState(() => {
     try {
-      const stored = localStorage.getItem("saka_tika_progress");
+      const stored = sessionStorage.getItem("saka_tika_progress");
       return stored ? JSON.parse(stored) : {};
     } catch {
       return {};
@@ -32,7 +61,7 @@ export function GameProvider({ children }) {
 
   const [discoveredLetters, setDiscoveredLetters] = useState(() => {
     try {
-      const stored = localStorage.getItem("saka_tika_discovered");
+      const stored = sessionStorage.getItem("saka_tika_discovered");
       return stored ? JSON.parse(stored) : [];
     } catch {
       return [];
@@ -78,7 +107,7 @@ export function GameProvider({ children }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem("saka_tika_progress", JSON.stringify(moduleProgress));
+      sessionStorage.setItem("saka_tika_progress", JSON.stringify(moduleProgress));
     } catch {
       // Ignore storage errors
     }
@@ -86,7 +115,7 @@ export function GameProvider({ children }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem("saka_tika_discovered", JSON.stringify(discoveredLetters));
+      sessionStorage.setItem("saka_tika_discovered", JSON.stringify(discoveredLetters));
     } catch {
       // Ignore storage errors
     }
@@ -98,14 +127,16 @@ export function GameProvider({ children }) {
   const resetProgress = useCallback(() => {
     setModuleProgress({});
     setDiscoveredLetters([]);
-    setActiveCarouselIndex(0);
+    setActiveCarouselIndexState(0);
+    clearLegacyLocalProgress();
     try {
-      localStorage.setItem("saka_tika_progress", "{}");
-      localStorage.setItem("saka_tika_discovered", "[]");
+      STORAGE_KEYS_TO_CLEAR.forEach((key) => {
+        sessionStorage.removeItem(key);
+      });
     } catch {
       // Ignore storage errors
     }
-  }, [setActiveCarouselIndex]);
+  }, []);
 
   const discoverLetter = useCallback((letter) => {
     setDiscoveredLetters((prev) => {
@@ -148,6 +179,7 @@ export function GameProvider({ children }) {
       discoverLetter,
       isLetterDiscovered,
       activeCarouselIndex,
+      setActiveCarouselIndex,
     ]
   );
 

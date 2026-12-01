@@ -33,7 +33,6 @@ export function AudioProvider({ children, isIntroActive = false }) {
   const currentTrackIdxRef = useRef(0);
   const bgmHowlRef = useRef(null);
   const synthControllerRef = useRef(null);
-  const menuVoiceHowlRef = useRef(null);
   const isUsingSynthFallbackRef = useRef(false);
 
   // Stop active BGM (Howl or synth)
@@ -153,47 +152,20 @@ export function AudioProvider({ children, isIntroActive = false }) {
     };
   }, [isIntroActive, isBgmDucked, hasInteracted, isBgmEnabled, playTrackInternal, stopBgmInternal]);
 
-  // Persist settings
+  // Persist settings within active session only (resets on close)
   useEffect(() => {
     try {
-      localStorage.setItem("saka_tika_bgm", JSON.stringify(isBgmEnabled));
+      sessionStorage.setItem("saka_tika_bgm", JSON.stringify(isBgmEnabled));
     } catch {
-      // Ignore localStorage errors
+      // Ignore storage errors
     }
   }, [isBgmEnabled]);
 
   useEffect(() => {
     try {
-      localStorage.setItem("saka_tika_sfx", JSON.stringify(isSfxEnabled));
+      sessionStorage.setItem("saka_tika_sfx", JSON.stringify(isSfxEnabled));
     } catch {
-      // Ignore localStorage errors
-    }
-  }, [isSfxEnabled]);
-
-  // Play studio voice prompt for Main Menu (strictly user-triggered, zero autoplay on mount)
-  const playMenuVoice = useCallback(() => {
-    if (!isSfxEnabled) return;
-
-    try {
-      if (menuVoiceHowlRef.current) {
-        menuVoiceHowlRef.current.stop();
-        menuVoiceHowlRef.current.unload();
-        menuVoiceHowlRef.current = null;
-      }
-
-      const voiceHowl = new Howl({
-        src: ["/audio/voice/menu_voice.wav"],
-        volume: 0.85,
-        autoplay: false,
-        html5: false,
-        onloaderror: () => {},
-        onplayerror: () => {},
-      });
-
-      menuVoiceHowlRef.current = voiceHowl;
-      voiceHowl.play();
-    } catch {
-      // Gracefully silent on audio errors
+      // Ignore storage errors
     }
   }, [isSfxEnabled]);
 
@@ -264,9 +236,8 @@ export function AudioProvider({ children, isIntroActive = false }) {
       toggleBgm,
       toggleSfx,
       playSfx,
-      playMenuVoice,
     }),
-    [isBgmEnabled, isSfxEnabled, isBgmDucked, toggleBgm, toggleSfx, playSfx, playMenuVoice]
+    [isBgmEnabled, isSfxEnabled, isBgmDucked, toggleBgm, toggleSfx, playSfx]
   );
 
   return <AudioContext.Provider value={value}>{children}</AudioContext.Provider>;

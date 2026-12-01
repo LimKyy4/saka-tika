@@ -133,8 +133,16 @@ export default function SplashScreen({ onFinish = () => {}, onComplete = () => {
 
     startPlayback();
 
+    // Offline / stalled media safeguard so splash screen never blocks entry
+    const stallFallbackTimer = setTimeout(() => {
+      if (!cancelled && videoEl.readyState < 2 && videoEl.paused) {
+        handleFinish();
+      }
+    }, 3500);
+
     return () => {
       cancelled = true;
+      clearTimeout(stallFallbackTimer);
       cleanupListeners?.();
       if (videoRef.current) {
         try {

@@ -17,7 +17,7 @@ import {
 
 import { useAudio } from "../../context/AudioContext.jsx";
 import { ALPHABET_DATA } from "../../data/masterDataset.js";
-import { speakInstruction } from "../../utils/speechEngine.js";
+import { speakInstruction, getPhonetic } from "../../utils/speechEngine.js";
 import LetterCanvas from "../../components/canvas/LetterCanvas.jsx";
 
 const DEFAULT_INK_COLOR = "#2563EB";
@@ -25,15 +25,15 @@ const DEFAULT_INK_COLOR = "#2563EB";
 export default function MenulisHurufView() {
   const { playSfx } = useAudio();
 
-  // 52-Step Paired Progression State (Stored in localStorage)
+  // 52-Step Paired Progression State (Session-scoped so closing app resets to 0)
   const [pairedMaxStep, setPairedMaxStep] = useState(() => {
     try {
-      const stored = localStorage.getItem("saka_tika_menulis_paired_step");
+      const stored = sessionStorage.getItem("saka_tika_menulis_paired_step");
       if (stored !== null) {
         const val = parseInt(stored, 10);
         return isNaN(val) ? 0 : Math.min(52, Math.max(0, val));
       }
-      const storedUpper = localStorage.getItem("saka_tika_menulis_upper_unlocked");
+      const storedUpper = sessionStorage.getItem("saka_tika_menulis_upper_unlocked");
       if (storedUpper !== null) {
         const uVal = parseInt(storedUpper, 10) || 0;
         return Math.min(52, uVal * 2);
@@ -75,9 +75,8 @@ export default function MenulisHurufView() {
     playSfx("click");
     setMode(newMode);
     setResetTrigger((prev) => prev + 1);
-    const char = newMode === "lower" ? letterObj.lowercase : letterObj.letter;
     const label = newMode === "lower" ? "kecil" : "besar";
-    speakInstruction(`Huruf ${char} ${label}.`);
+    speakInstruction(`Huruf ${getPhonetic(letterObj.letter)} ${label}.`);
   };
 
   const speechBubbleText = useMemo(() => {
@@ -132,8 +131,7 @@ export default function MenulisHurufView() {
       const targetIdx = Math.floor(pairedMaxStep / 2);
       const targetObj = ALPHABET_DATA[targetIdx] || ALPHABET_DATA[0];
       const targetMode = pairedMaxStep % 2 === 0 ? "besar" : "kecil";
-      const targetChar = pairedMaxStep % 2 === 0 ? targetObj.letter : targetObj.lowercase;
-      speakInstruction(`Selesaikan huruf ${targetChar} ${targetMode} dulu ya!`);
+      speakInstruction(`Selesaikan huruf ${getPhonetic(targetObj.letter)} ${targetMode} dulu ya!`);
       return;
     }
 
@@ -141,20 +139,22 @@ export default function MenulisHurufView() {
     setSelectedIdx(idx);
     setResetTrigger((prev) => prev + 1);
 
+    const picked = ALPHABET_DATA[idx];
+    const spoken = getPhonetic(picked.letter);
     if (pairedMaxStep === letterStepStart + 1) {
       setMode("lower");
-      speakInstruction(`Huruf ${ALPHABET_DATA[idx].lowercase} kecil.`);
+      speakInstruction(`Huruf ${spoken} kecil.`);
     } else {
       setMode("upper");
-      speakInstruction(`Huruf ${ALPHABET_DATA[idx].letter} besar.`);
+      speakInstruction(`Huruf ${spoken} besar.`);
     }
   };
 
   const handleSpeakLetter = () => {
     playSfx("click");
-    const char = mode === "lower" ? letterObj.lowercase : letterObj.letter;
     const modeLabel = mode === "lower" ? "kecil" : "besar";
-    speakInstruction(`Huruf ${char} ${modeLabel}, bunyinya '${letterObj.phonetic}'!`);
+    const spoken = getPhonetic(letterObj.letter);
+    speakInstruction(`Huruf ${spoken} ${modeLabel}!`);
   };
 
   const handleEraserClick = () => {
@@ -176,11 +176,11 @@ export default function MenulisHurufView() {
       const nextStep = pairedMaxStep + 1;
       setPairedMaxStep(nextStep);
       try {
-        localStorage.setItem("saka_tika_menulis_paired_step", String(nextStep));
+        sessionStorage.setItem("saka_tika_menulis_paired_step", String(nextStep));
         const nextUpper = Math.min(25, Math.floor(nextStep / 2));
         const nextLower = Math.min(25, Math.floor((nextStep + 1) / 2));
-        localStorage.setItem("saka_tika_menulis_upper_unlocked", String(nextUpper));
-        localStorage.setItem("saka_tika_menulis_lower_unlocked", String(nextLower));
+        sessionStorage.setItem("saka_tika_menulis_upper_unlocked", String(nextUpper));
+        sessionStorage.setItem("saka_tika_menulis_lower_unlocked", String(nextLower));
       } catch {
         // ignore
       }
@@ -206,15 +206,14 @@ export default function MenulisHurufView() {
     if (mode === "upper") {
       setMode("lower");
       setResetTrigger((prev) => prev + 1);
-      const char = letterObj.lowercase;
-      speakInstruction(`Hebat! Sekarang tulis huruf ${char} kecil ya!`);
+      speakInstruction(`Hebat! Sekarang tulis huruf ${getPhonetic(letterObj.letter)} kecil ya!`);
     } else if (selectedIdx < 25) {
       const nextIdx = selectedIdx + 1;
       setSelectedIdx(nextIdx);
       setMode("upper");
       setResetTrigger((prev) => prev + 1);
-      const nextChar = ALPHABET_DATA[nextIdx].letter;
-      speakInstruction(`Luar biasa! Sekarang lanjut ke huruf ${nextChar} besar!`);
+      const nextObj = ALPHABET_DATA[nextIdx];
+      speakInstruction(`Luar biasa! Sekarang lanjut ke huruf ${getPhonetic(nextObj.letter)} besar!`);
     } else {
       setResetTrigger((prev) => prev + 1);
       speakInstruction("Hore! Kamu hebat sekali sudah menulis semua huruf A sampai Z!");

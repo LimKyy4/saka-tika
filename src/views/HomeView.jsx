@@ -26,8 +26,8 @@ const CANDY_TITLE = [
 ];
 
 export default function HomeView() {
-  const { navigateTo } = useGame();
-  const { playSfx, playMenuVoice } = useAudio();
+  const { navigateTo, resetProgress } = useGame();
+  const { playSfx } = useAudio();
 
   const [sakaHopping, setSakaHopping] = useState(false);
   const [sakaBubble, setSakaBubble] = useState(false);
@@ -37,14 +37,14 @@ export default function HomeView() {
   const [sparkles, setSparkles] = useState([]);
 
   const handleStart = () => {
-    playMenuVoice();
     playSfx("fanfare");
     navigateTo("/menu");
   };
 
-  // Direct 1-click application/browser close without confirmation modal
+  // Direct 1-click application/browser close with full level & progress reset to 0
   const handleExit = () => {
     playSfx("click");
+    resetProgress();
     try {
       window.electronAPI?.quit?.();
       window.electronAPI?.close?.();

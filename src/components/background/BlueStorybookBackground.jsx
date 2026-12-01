@@ -50,8 +50,8 @@ export default function BlueStorybookBackground() {
         }}
       />
 
-      {/* ── 2b. Soft Pastel Rainbow Arc in Upper Sky ────────────── */}
-      <div className="absolute -top-24 sm:-top-32 left-1/2 -translate-x-1/2 w-[1100px] sm:w-[1400px] h-[550px] sm:h-[700px] pointer-events-none opacity-30 blur-[1px]">
+      {/* ── 2b. Soft Pastel Rainbow Arc in Upper Sky (no heavy SVG blur) ── */}
+      <div className="absolute -top-24 sm:-top-32 left-1/2 -translate-x-1/2 w-[1100px] sm:w-[1400px] h-[550px] sm:h-[700px] pointer-events-none opacity-25">
         <svg viewBox="0 0 1200 600" fill="none" className="w-full h-full">
           <ellipse cx="600" cy="600" rx="540" ry="460" stroke="#F472B6" strokeWidth="14" opacity="0.6" />
           <ellipse cx="600" cy="600" rx="526" ry="446" stroke="#FBBF24" strokeWidth="14" opacity="0.65" />
@@ -61,9 +61,15 @@ export default function BlueStorybookBackground() {
         </svg>
       </div>
 
-      {/* ── 3. Subtle Twinkling Stars ──────────────────────────── */}
-      {stars.map((star, idx) => (
-        <motion.div
+      {/* ── 3. Lightweight CSS-Twinkling Stars ─────────────────── */}
+      <style>{`
+        @keyframes skyStarTwinkle {
+          0%, 100% { opacity: 0.3; transform: scale(0.88); }
+          50% { opacity: 0.92; transform: scale(1.15); }
+        }
+      `}</style>
+      {stars.slice(0, 8).map((star, idx) => (
+        <div
           key={idx}
           className="absolute pointer-events-none"
           style={{
@@ -71,22 +77,13 @@ export default function BlueStorybookBackground() {
             left: star.left,
             width: star.size,
             height: star.size,
-          }}
-          animate={{
-            opacity: [0.25, 0.9, 0.25],
-            scale: [0.85, 1.2, 0.85],
-          }}
-          transition={{
-            duration: star.duration,
-            repeat: Infinity,
-            delay: star.delay,
-            ease: "easeInOut",
+            animation: `skyStarTwinkle ${star.duration}s ease-in-out ${star.delay}s infinite`,
           }}
         >
-          <svg viewBox="0 0 24 24" fill={star.color} className="w-full h-full drop-shadow-xs">
+          <svg viewBox="0 0 24 24" fill={star.color} className="w-full h-full">
             <path d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z" />
           </svg>
-        </motion.div>
+        </div>
       ))}
 
       {/* ── 4. Translucent Floating Storybook Clouds ───────────── */}

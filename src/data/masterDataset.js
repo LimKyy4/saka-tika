@@ -280,7 +280,7 @@ export const ALPHABET_DATA = [
   {
     letter: "V",
     lowercase: "v",
-    phonetic: "fe",
+    phonetic: "ve",
     color: "#6366F1",
     word: "Vas",
     illustrationKey: "vas",

@@ -14,7 +14,7 @@ import {
   playXylophoneNote,
   playSunChime,
 } from "../../utils/soundSynthesizer.js";
-import { speakInstruction } from "../../utils/speechEngine.js";
+import { speakInstruction, getPhonetic } from "../../utils/speechEngine.js";
 import { useGame } from "../../context/GameContext.jsx";
 
 // Parse SVG path commands (M, L, C, Q, Z) into executable 2D canvas instructions
@@ -680,7 +680,7 @@ export default function LetterCanvas({
       });
     }
 
-    speakInstruction(`Hebat! Huruf ${letterChar} selesai!`);
+    speakInstruction(`Hebat! Huruf ${getPhonetic(letterChar)} selesai!`);
 
     completionHoldTimer.current = setTimeout(() => {
       onNextLetterRef.current?.(letterChar);

@@ -13,7 +13,55 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
-        globPatterns: ['**/*.{js,css,html,svg,webmanifest}'],
+        maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
+        globPatterns: ['**/*.{js,css,html,svg,webmanifest,png,jpg}'],
+        globIgnores: [
+          '**/*.jfif',
+          'assets/bintang-emas.png',
+          'assets/balok-kayu-3d.png',
+          'assets/saka-maskot-utama2.png',
+          'assets/tika-maskot-utama*.png',
+          'assets/tika-maskot-1-cutout.png',
+        ],
+        additionalManifestEntries: [
+          { url: 'audio/lagu-abc.mp3', revision: 'v1' },
+          { url: 'audio/bgm/light-step-8021.mp3', revision: 'v1' },
+          { url: 'audio/bgm/ukulele.mp3', revision: 'v1' },
+        ],
+        navigateFallback: '/index.html',
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) =>
+              url.pathname.startsWith('/assets/') ||
+              url.pathname.startsWith('/audio/') ||
+              url.pathname.startsWith('/video/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'saka-tika-media-cache',
+              expiration: {
+                maxEntries: 200,
+                maxAgeSeconds: 60 * 60 * 24 * 90,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'saka-tika-google-fonts',
+              expiration: {
+                maxEntries: 30,
+                maxAgeSeconds: 60 * 60 * 24 * 365,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+        ],
       },
     }),
   ],
