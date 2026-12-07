@@ -10,11 +10,10 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
-import { Volume2, RotateCcw, Check, Play } from "lucide-react";
+import { RotateCcw, Check, Play } from "lucide-react";
 
 import { useGame } from "../../context/GameContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
-import { speakWord, speakLetter } from "../../utils/speechEngine.js";
 import {
   playXylophoneNote,
   playRubberBoingSound,
@@ -217,14 +216,12 @@ export default function MengetikHurufView() {
 
   const handleActiveBlockTap = () => {
     playXylophoneNote(activeIndex % 5);
-    speakLetter(expectedChar);
     setWobbleIndex(activeIndex);
     setTimeout(() => setWobbleIndex(null), 400);
   };
 
   const handleCompletedBlockTap = (index) => {
     playXylophoneNote(index % 5);
-    speakLetter(currentWord[index]);
     setTappedTileIndex(index);
     setTimeout(() => setTappedTileIndex(null), 350);
   };
@@ -250,7 +247,6 @@ export default function MengetikHurufView() {
     if (typeof playSfx === "function") playSfx("click");
     else playClickSound();
     setIsIllustrationBouncing(true);
-    speakWord({ letter: currentWord[0], word: currentWord });
     setTimeout(() => setIsIllustrationBouncing(false), 600);
   };
 
@@ -262,7 +258,6 @@ export default function MengetikHurufView() {
 
   const handleTapOrnamentBlock = (letter) => {
     playXylophoneNote(letter.charCodeAt(0) % 5);
-    speakLetter(letter);
     setSpinBlock(letter);
     setTimeout(() => setSpinBlock(null), 700);
   };
@@ -484,7 +479,7 @@ export default function MengetikHurufView() {
                 : { duration: 3.8, repeat: Infinity, ease: "easeInOut" }
             }
             onClick={handleSpeakTargetWord}
-            aria-label={`Dengarkan kata ${currentWord}`}
+            aria-label={`Gambar ${currentWord}`}
             className="h-[35vh] min-h-[220px] max-h-[300px] aspect-square rounded-[2.25rem] bg-[#FFFDF9] border-[5px] border-amber-300 border-b-[8px] border-b-amber-500 shadow-[0_18px_38px_rgba(131,24,67,0.38)] p-3 flex items-center justify-center shrink-0 cursor-pointer relative focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
           >
             <WordIllustration
@@ -498,18 +493,7 @@ export default function MengetikHurufView() {
 
         {/* TIER 2 (Middle-Center): Compact, Sleek Question Word Pill */}
         <div className="mt-3 px-4 py-1.5 rounded-full bg-[#FFFDF9]/95 border-2 border-pink-200 border-b-4 border-b-pink-300 shadow-md flex items-center justify-center gap-3 shrink-0 z-20">
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
-            onClick={handleSpeakTargetWord}
-            aria-label={`Dengarkan kata ${currentWord}`}
-            className="w-8 h-8 rounded-full bg-gradient-to-b from-[#0284C7] to-[#0369A1] border border-white border-b-3 border-b-[#075985] text-white shadow-xs flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-          >
-            <Volume2 size={15} aria-hidden="true" className="stroke-[2.5]" />
-          </motion.button>
-
-          <div className="flex items-center justify-center gap-1">
+          <div className="flex items-center justify-center gap-1 pl-1">
             {currentWord.split("").map((char, i) => {
               const isTyped = i < activeIndex;
               const isCurrent = i === activeIndex && !isWordComplete;
@@ -519,7 +503,6 @@ export default function MengetikHurufView() {
                   whileHover={{ scale: 1.15 }}
                   onClick={() => {
                     playXylophoneNote(i % 5);
-                    speakLetter(char);
                   }}
                   className={`font-display font-extrabold text-lg md:text-xl tracking-[0.16em] leading-none uppercase cursor-pointer select-none transition-colors ${
                     isTyped
@@ -548,7 +531,7 @@ export default function MengetikHurufView() {
         </div>
 
         {/* TIER 3 (Bottom-Center): Bright 3D Toy Key-Tray with Chunky True-Square Blocks */}
-        <div className="mt-3.5 bg-white/25 backdrop-blur-md border-2 border-white/50 border-b-[6px] border-b-pink-900/30 rounded-[2rem] px-5 py-3.5 md:px-7 md:py-4 shadow-[0_16px_32px_rgba(80,7,36,0.32)] flex items-center justify-center gap-3 md:gap-4 relative shrink-0 z-20">
+        <div className="mt-3.5 bg-white/25 backdrop-blur-md border-2 border-white/50 border-b-[6px] border-b-pink-900/30 rounded-[2rem] px-5 py-3.5 md:px-7 md:py-4 shadow-[0_16px_32px_rgba(80,7,36,0.32)] flex flex-wrap items-center justify-center gap-3 md:gap-4 relative shrink-0 z-20 max-w-full">
           {currentWord.split("").map((char, index) => {
             const isTyped = index < activeIndex;
             const isActive = index === activeIndex && !isWordComplete;

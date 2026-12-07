@@ -8,12 +8,17 @@ import { Howler } from "howler";
 import { unlockAudio } from "../../utils/soundSynthesizer.js";
 
 const LOADING_DURATION_MS = 1500;
+const INTRO_VIDEO_URL = "/video/intro.mp4";
+const MEDIA_CACHE_NAME = "saka-tika-media-cache";
 
 export default function SplashScreen({ onFinish = () => {}, onComplete = () => {} }) {
   const triggerFinish = onFinish || onComplete;
   const videoRef = useRef(null);
   const finishTimeoutRef = useRef(null);
+  const stallFallbackTimerRef = useRef(null);
+  const blobUrlRef = useRef(null);
   const [phase, setPhase] = useState("loading"); // "loading" -> "video"
+  const [videoSrc, setVideoSrc] = useState(INTRO_VIDEO_URL);
   const [isFadingOut, setIsFadingOut] = useState(false);
 
   useEffect(() => {
@@ -22,6 +27,48 @@ export default function SplashScreen({ onFinish = () => {}, onComplete = () => {
         clearTimeout(finishTimeoutRef.current);
         finishTimeoutRef.current = null;
       }
+      if (stallFallbackTimerRef.current) {
+        clearTimeout(stallFallbackTimerRef.current);
+        stallFallbackTimerRef.current = null;
+      }
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+        blobUrlRef.current = null;
+      }
+    };
+  }, []);
+
+  // Load intro video from Cache Storage offline (avoids Range 206 failures) and warm cache when online
+  useEffect(() => {
+    let cancelled = false;
+    if (typeof window === "undefined" || !("caches" in window)) return;
+
+    (async () => {
+      try {
+        const cached = await caches.match(INTRO_VIDEO_URL);
+        if (cached && cached.ok && !cancelled) {
+          const blob = await cached.blob();
+          if (cancelled || blob.size === 0) return;
+          const url = URL.createObjectURL(blob);
+          blobUrlRef.current = url;
+          setVideoSrc(url);
+          return;
+        }
+
+        if (navigator.onLine) {
+          const res = await fetch(INTRO_VIDEO_URL);
+          if (res.ok && res.status === 200 && !cancelled) {
+            const cache = await caches.open(MEDIA_CACHE_NAME);
+            await cache.put(INTRO_VIDEO_URL, res.clone());
+          }
+        }
+      } catch {
+        // Fallback to direct /video/intro.mp4
+      }
+    })();
+
+    return () => {
+      cancelled = true;
     };
   }, []);
 
@@ -112,6 +159,10 @@ export default function SplashScreen({ onFinish = () => {}, onComplete = () => {
     };
 
     const startPlayback = async () => {
+      if (videoEl.error) {
+        handleFinish();
+        return;
+      }
       videoEl.volume = 1.0;
       videoEl.defaultMuted = false;
       videoEl.muted = false;
@@ -134,7 +185,7 @@ export default function SplashScreen({ onFinish = () => {}, onComplete = () => {
     startPlayback();
 
     // Offline / stalled media safeguard so splash screen never blocks entry
-    const stallFallbackTimer = setTimeout(() => {
+    stallFallbackTimerRef.current = setTimeout(() => {
       if (!cancelled && videoEl.readyState < 2 && videoEl.paused) {
         handleFinish();
       }
@@ -142,7 +193,10 @@ export default function SplashScreen({ onFinish = () => {}, onComplete = () => {
 
     return () => {
       cancelled = true;
-      clearTimeout(stallFallbackTimer);
+      if (stallFallbackTimerRef.current) {
+        clearTimeout(stallFallbackTimerRef.current);
+        stallFallbackTimerRef.current = null;
+      }
       cleanupListeners?.();
       if (videoRef.current) {
         try {
@@ -152,7 +206,7 @@ export default function SplashScreen({ onFinish = () => {}, onComplete = () => {
         }
       }
     };
-  }, [phase, handleFinish]);
+  }, [phase, videoSrc, handleFinish]);
 
   return (
     <motion.div
@@ -165,11 +219,19 @@ export default function SplashScreen({ onFinish = () => {}, onComplete = () => {
       {/* Hidden preload during 1.5s bar so video starts immediately at 1500ms */}
       <video
         ref={videoRef}
-        src="/video/intro.mp4"
+        src={videoSrc}
         playsInline
         preload="auto"
+        onPlaying={() => {
+          if (stallFallbackTimerRef.current) {
+            clearTimeout(stallFallbackTimerRef.current);
+            stallFallbackTimerRef.current = null;
+          }
+        }}
         onEnded={handleFinish}
-        onError={handleFinish}
+        onError={() => {
+          if (phase === "video") handleFinish();
+        }}
         className={`w-full h-full object-cover bg-[#0F172A] pointer-events-none transition-opacity duration-300 ${
           phase === "video" ? "opacity-100" : "opacity-0 absolute inset-0"
         }`}

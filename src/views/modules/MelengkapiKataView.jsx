@@ -9,7 +9,6 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import {
-  Volume2,
   RotateCcw,
   Shuffle,
   Check,
@@ -20,7 +19,6 @@ import {
 
 import { useGame } from "../../context/GameContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
-import { speakWord, speakLetter } from "../../utils/speechEngine.js";
 import {
   playSuccessSound,
   playFanfareSound,
@@ -355,7 +353,6 @@ export default function MelengkapiKataView() {
           if (typeof addStars === "function") addStars(1);
 
           triggerConfettiRockets();
-          speakWord({ letter: currentItem.word[0], word: currentItem.word });
 
           autoAdvanceTimer.current = setTimeout(() => {
             if (questionIndex < TOTAL_QUESTIONS - 1) {
@@ -451,9 +448,8 @@ export default function MelengkapiKataView() {
     if (typeof playSfx === "function") playSfx("click");
     else playClickSound();
     setIsIllustrationBouncing(true);
-    speakWord({ letter: currentItem.word[0], word: currentItem.word });
     setTimeout(() => setIsIllustrationBouncing(false), 600);
-  }, [currentItem.word, playSfx]);
+  }, [playSfx]);
 
   const handleResetCurrent = useCallback(() => {
     if (autoAdvanceTimer.current) {
@@ -487,10 +483,9 @@ export default function MelengkapiKataView() {
     setTimeout(() => setSpinPuzzleIdx(null), 700);
   };
 
-  const handleTileClick = (index, char) => {
+  const handleTileClick = (index) => {
     setTappedTileIdx(index);
     playXylophoneNote(index % 5);
-    speakLetter(char);
     setTimeout(() => setTappedTileIdx(null), 400);
   };
 
@@ -685,7 +680,7 @@ export default function MelengkapiKataView() {
           >
             <div className="absolute top-2 inset-x-10 h-1 bg-white/35 rounded-full pointer-events-none" />
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 md:gap-6">
-              {/* Left Side: Question Picture + Manual "Dengar" Audio Trigger */}
+              {/* Left Side: Question Picture */}
               <div className="flex items-center sm:flex-col gap-3 sm:gap-2.5 shrink-0">
                 <motion.button
                   type="button"
@@ -698,7 +693,7 @@ export default function MelengkapiKataView() {
                   }
                   transition={{ duration: 0.45, ease: "easeOut" }}
                   onClick={handleSpeakWord}
-                  aria-label={`Dengarkan kata ${currentItem.word}`}
+                  aria-label={`Gambar ${currentItem.word}`}
                   className="w-28 h-28 md:w-32 md:h-32 rounded-2xl bg-[#FFFDF9] border-3 border-amber-200 p-2.5 shadow-md cursor-pointer flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
                 >
                   <WordIllustration
@@ -708,18 +703,6 @@ export default function MelengkapiKataView() {
                     showBadge={false}
                     className="w-full h-full object-contain drop-shadow-sm"
                   />
-                </motion.button>
-
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.05, y: -1 }}
-                  whileTap={{ scale: 0.95, y: 1 }}
-                  onClick={handleSpeakWord}
-                  aria-label={`Dengar pengucapan kata ${currentItem.word}`}
-                  className="px-4 py-1.5 rounded-full bg-gradient-to-b from-[#0284C7] to-[#0369A1] border-2 border-white border-b-4 border-b-[#075985] text-white font-display font-bold text-xs md:text-sm shadow-md flex items-center gap-1.5 cursor-pointer active:border-b-1 active:translate-y-0.5 select-none shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
-                >
-                  <Volume2 size={15} aria-hidden="true" className="stroke-[2.5]" />
-                  <span>Dengar</span>
                 </motion.button>
               </div>
 
@@ -885,6 +868,12 @@ export default function MelengkapiKataView() {
                     }}
                     onClick={() => {
                       if (!isDraggingRef.current) {
+                        handleSelectOption(letter);
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
                         handleSelectOption(letter);
                       }
                     }}

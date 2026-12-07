@@ -8,12 +8,11 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
-import { Volume2, Shuffle, Check, Sparkles, Play } from "lucide-react";
+import { Shuffle, Check, Sparkles, Play } from "lucide-react";
 
 import { useGame } from "../../context/GameContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
 import { ALPHABET_DATA } from "../../data/masterDataset.js";
-import { speakLetter } from "../../utils/speechEngine.js";
 import {
   playBubblePopSound,
   playRubberBoingSound,
@@ -399,11 +398,9 @@ export default function TemukanHurufView() {
     }, 550);
   };
 
-  // Manual audio narration only when speaker or letter tile is clicked
   const handleSpeakTarget = (e) => {
     e?.stopPropagation();
     if (typeof playSfx === "function") playSfx("click");
-    speakLetter(currentTarget);
   };
 
   // 18 Rising translucent micro soap bubbles kept well within inner horizontal bounds
@@ -613,19 +610,7 @@ export default function TemukanHurufView() {
             transition={{ type: "spring", stiffness: 420, damping: 20 }}
             className="w-fit mx-auto px-7 sm:px-8 py-4 min-h-[76px] rounded-[2rem] bg-[#FFFDF9]/95 border-4 border-amber-300 border-b-6 border-b-amber-500 shadow-[0_12px_0_rgba(153,27,27,0.32)] flex items-center justify-center gap-4 sm:gap-5 md:gap-7 relative overflow-visible"
           >
-            {/* 1. Manual Audio Button (Strict Audio Gating) */}
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.1, y: -2 }}
-              whileTap={{ scale: 0.92, y: 2 }}
-              onClick={handleSpeakTarget}
-              aria-label={`Dengarkan bunyi huruf ${targetLetter}`}
-              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-b from-[#0284C7] to-[#0369A1] border-2 border-white border-b-4 border-b-[#075985] text-white shadow-md cursor-pointer flex items-center justify-center active:border-b-2 active:translate-y-1 flex-shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
-            >
-              <Volume2 size={21} aria-hidden="true" className="stroke-[2.5]" />
-            </motion.button>
-
-            {/* 2. Oversized "CARI HURUF:" + 3D Golden-Amber Target Letter Tile */}
+            {/* 1. Oversized "CARI HURUF:" + 3D Golden-Amber Target Letter Tile */}
             <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
               <span className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-[#0F172A] tracking-wide leading-none uppercase">
                 CARI HURUF:

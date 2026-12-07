@@ -8,7 +8,6 @@ import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import {
-  Volume2,
   RotateCcw,
   Check,
   Lock,
@@ -17,7 +16,6 @@ import {
 
 import { useAudio } from "../../context/AudioContext.jsx";
 import { ALPHABET_DATA } from "../../data/masterDataset.js";
-import { speakInstruction, getPhonetic } from "../../utils/speechEngine.js";
 import LetterCanvas from "../../components/canvas/LetterCanvas.jsx";
 
 const DEFAULT_INK_COLOR = "#2563EB";
@@ -75,8 +73,6 @@ export default function MenulisHurufView() {
     playSfx("click");
     setMode(newMode);
     setResetTrigger((prev) => prev + 1);
-    const label = newMode === "lower" ? "kecil" : "besar";
-    speakInstruction(`Huruf ${getPhonetic(letterObj.letter)} ${label}.`);
   };
 
   const speechBubbleText = useMemo(() => {
@@ -116,9 +112,6 @@ export default function MenulisHurufView() {
       origin: { x: 0.16, y: 0.72 },
       colors: ["#F59E0B", "#10B981", "#38BDF8", "#EC4899", "#8B5CF6"],
     });
-
-    const randomCheer = mascotCheers[Math.floor(Math.random() * mascotCheers.length)];
-    speakInstruction(randomCheer);
   };
 
   const handleSelectLetter = (idx) => {
@@ -127,11 +120,6 @@ export default function MenulisHurufView() {
       playSfx("error");
       setWobbleIdx(idx);
       setTimeout(() => setWobbleIdx(null), 500);
-
-      const targetIdx = Math.floor(pairedMaxStep / 2);
-      const targetObj = ALPHABET_DATA[targetIdx] || ALPHABET_DATA[0];
-      const targetMode = pairedMaxStep % 2 === 0 ? "besar" : "kecil";
-      speakInstruction(`Selesaikan huruf ${getPhonetic(targetObj.letter)} ${targetMode} dulu ya!`);
       return;
     }
 
@@ -139,28 +127,16 @@ export default function MenulisHurufView() {
     setSelectedIdx(idx);
     setResetTrigger((prev) => prev + 1);
 
-    const picked = ALPHABET_DATA[idx];
-    const spoken = getPhonetic(picked.letter);
     if (pairedMaxStep === letterStepStart + 1) {
       setMode("lower");
-      speakInstruction(`Huruf ${spoken} kecil.`);
     } else {
       setMode("upper");
-      speakInstruction(`Huruf ${spoken} besar.`);
     }
-  };
-
-  const handleSpeakLetter = () => {
-    playSfx("click");
-    const modeLabel = mode === "lower" ? "kecil" : "besar";
-    const spoken = getPhonetic(letterObj.letter);
-    speakInstruction(`Huruf ${spoken} ${modeLabel}!`);
   };
 
   const handleEraserClick = () => {
     playSfx("click");
     setResetTrigger((prev) => prev + 1);
-    speakInstruction("Kanvas sudah bersih, ayo mulai lagi!");
   };
 
   const handleLetterCompleted = useCallback(() => {
@@ -206,19 +182,15 @@ export default function MenulisHurufView() {
     if (mode === "upper") {
       setMode("lower");
       setResetTrigger((prev) => prev + 1);
-      speakInstruction(`Hebat! Sekarang tulis huruf ${getPhonetic(letterObj.letter)} kecil ya!`);
     } else if (selectedIdx < 25) {
       const nextIdx = selectedIdx + 1;
       setSelectedIdx(nextIdx);
       setMode("upper");
       setResetTrigger((prev) => prev + 1);
-      const nextObj = ALPHABET_DATA[nextIdx];
-      speakInstruction(`Luar biasa! Sekarang lanjut ke huruf ${getPhonetic(nextObj.letter)} besar!`);
     } else {
       setResetTrigger((prev) => prev + 1);
-      speakInstruction("Hore! Kamu hebat sekali sudah menulis semua huruf A sampai Z!");
     }
-  }, [mode, selectedIdx, letterObj]);
+  }, [mode, selectedIdx]);
 
   // Invoked by LetterCanvas immediately after the 1.8s completed-ink hold
   const handleTriggerCelebration = useCallback(
@@ -525,7 +497,7 @@ export default function MenulisHurufView() {
             />
 
             {/* Top-Left Mode Tabs Only (Selesai pill completely removed) */}
-            <div className="w-[64vw] max-w-[940px] flex items-center justify-start px-1 mb-2 flex-shrink-0 z-20">
+            <div className="w-full max-w-[940px] flex items-center justify-start px-1 mb-2 flex-shrink-0 z-20">
               <div className="flex items-center bg-white/95 backdrop-blur-md rounded-2xl p-1 border-2 border-white shadow-sm gap-1">
                 <button
                   type="button"
@@ -553,7 +525,7 @@ export default function MenulisHurufView() {
             </div>
 
             {/* Enlarged Multi-Layered 3D Oak/Walnut Wooden Writing Board (Papan Tulis Kayu) */}
-            <div className="relative w-[64vw] max-w-[940px] h-[56vh] min-h-[360px] max-h-[480px] bg-gradient-to-b from-[#B47844] via-[#9C6231] to-[#7C4A21] border-4 border-[#D9A066] rounded-[2rem] p-3.5 md:p-4 shadow-[0_18px_0_rgba(101,56,18,0.45),0_26px_45px_rgba(0,0,0,0.25)] flex flex-col justify-between">
+            <div className="relative w-full max-w-[940px] h-[56vh] min-h-[360px] max-h-[480px] bg-gradient-to-b from-[#B47844] via-[#9C6231] to-[#7C4A21] border-4 border-[#D9A066] rounded-[2rem] p-3.5 md:p-4 shadow-[0_18px_0_rgba(101,56,18,0.45),0_26px_45px_rgba(0,0,0,0.25)] flex flex-col justify-between">
               {/* Subtle Woodgrain Texture Lines on Frame */}
               <div
                 aria-hidden="true"
@@ -591,19 +563,6 @@ export default function MenulisHurufView() {
 
             {/* Clean Centered Horizontal Action Bar Directly Beneath Bottom Wooden Frame */}
             <div className="flex items-center justify-center gap-4 mt-4 flex-shrink-0 z-20">
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.95, y: 2 }}
-                transition={{ type: "spring", stiffness: 450, damping: 16 }}
-                onClick={handleSpeakLetter}
-                aria-label={`Dengarkan bunyi huruf ${currentLetterChar}`}
-                className="px-7 py-2.5 rounded-2xl bg-gradient-to-b from-[#0369A1] to-[#075985] border-2 border-white border-b-[5px] border-b-[#075985] text-white font-display font-extrabold text-base shadow-md flex items-center gap-2.5 cursor-pointer hover:-translate-y-0.5 hover:brightness-105 active:border-b-2 active:translate-y-1 transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
-              >
-                <Volume2 size={20} aria-hidden="true" className="stroke-[2.5]" />
-                <span>Suara</span>
-              </motion.button>
-
               <motion.button
                 type="button"
                 whileHover={{ scale: 1.05, y: -2 }}

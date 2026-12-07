@@ -8,13 +8,15 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: null,
       manifest: false,
       workbox: {
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,svg,webmanifest,png,jpg}'],
+        dontCacheBustURLsMatching: /-[a-zA-Z0-9_-]{8}\.(?:js|css)$/,
+        globPatterns: ['**/*.{js,css,html,svg,webmanifest,png,jpg,mp3}'],
         globIgnores: [
           '**/*.jfif',
           'assets/bintang-emas.png',
@@ -22,11 +24,6 @@ export default defineConfig({
           'assets/saka-maskot-utama2.png',
           'assets/tika-maskot-utama*.png',
           'assets/tika-maskot-1-cutout.png',
-        ],
-        additionalManifestEntries: [
-          { url: 'audio/lagu-abc.mp3', revision: 'v1' },
-          { url: 'audio/bgm/light-step-8021.mp3', revision: 'v1' },
-          { url: 'audio/bgm/ukulele.mp3', revision: 'v1' },
         ],
         navigateFallback: '/index.html',
         runtimeCaching: [
@@ -38,8 +35,9 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'saka-tika-media-cache',
+              rangeRequests: true,
               expiration: {
-                maxEntries: 200,
+                maxEntries: 250,
                 maxAgeSeconds: 60 * 60 * 24 * 90,
               },
               cacheableResponse: {

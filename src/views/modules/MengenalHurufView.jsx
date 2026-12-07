@@ -8,12 +8,10 @@ import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import {
-  Volume2,
   Check,
   X,
   ChevronLeft,
   ChevronRight,
-  Play,
   Music,
   Music2,
   Square,
@@ -30,7 +28,6 @@ import {
   ABC_SONG_BEAT_SEC,
   resolveSongLetterIndex,
 } from "../../data/abcSongTimeline.js";
-import { speakLetter, speakWord, speakInstruction } from "../../utils/speechEngine.js";
 import BlueStorybookBackground from "../../components/background/BlueStorybookBackground.jsx";
 import WordIllustration from "../../components/illustrations/WordIllustration.jsx";
 
@@ -375,10 +372,6 @@ export default function MengenalHurufView() {
     setActiveSongLetterIndex(-1);
     setIsBgmDucked(true);
 
-    if (typeof window !== "undefined" && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
-
     const ctx = songCtxRef.current;
     const buffer = songBufferRef.current;
 
@@ -527,7 +520,6 @@ export default function MengenalHurufView() {
 
       playSfx("click");
       setSelectedLetter(letterObj);
-      speakLetter(letterObj);
       markLetterVisited(letterObj);
     },
     [isSongMode, stopAbcSong, playSfx, markLetterVisited]
@@ -564,7 +556,6 @@ export default function MengenalHurufView() {
       playSfx("click");
       const nextLetterObj = ALPHABET_DATA[newIndex];
       setSelectedLetter(nextLetterObj);
-      speakLetter(nextLetterObj);
       markLetterVisited(nextLetterObj);
     },
     [selectedLetter, playSfx, markLetterVisited]
@@ -576,7 +567,6 @@ export default function MengenalHurufView() {
     if (pendingAlphabetCelebrationRef.current) {
       pendingAlphabetCelebrationRef.current = false;
       launchGrandCelebration("alphabet");
-      speakInstruction("Hore! Semua 26 huruf A sampai Z berhasil kamu pelajari!");
     }
   }, [playSfx, launchGrandCelebration]);
 
@@ -917,7 +907,6 @@ function ToyLetterCard({
 // Floating Detail Card Modal (Single Big Hero Image + Name)
 function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
   const [activeHighlightIndex, setActiveHighlightIndex] = useState(null);
-  const [isSpeakingSequence, setIsSpeakingSequence] = useState(false);
   const sequenceTimersRef = useRef([]);
 
   const currentIndex = useMemo(
@@ -930,7 +919,6 @@ function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
   const clearTimers = useCallback(() => {
     sequenceTimersRef.current.forEach((t) => clearTimeout(t));
     sequenceTimersRef.current = [];
-    setIsSpeakingSequence(false);
     setActiveHighlightIndex(null);
   }, []);
 
@@ -946,33 +934,11 @@ function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
     playSfx("click");
     setActiveHighlightIndex(0);
 
-    speakWord({ letter: letterObj.letter, word: primaryWord });
-
     const timer = setTimeout(() => {
       setActiveHighlightIndex(null);
     }, 1500);
     sequenceTimersRef.current.push(timer);
-  }, [letterObj.letter, primaryWord, playSfx, clearTimers]);
-
-  const handlePlayAllSequence = useCallback(() => {
-    clearTimers();
-    playSfx("click");
-    setIsSpeakingSequence(true);
-
-    speakLetter(letterObj);
-
-    const t1 = setTimeout(() => {
-      setActiveHighlightIndex(0);
-      speakWord({ letter: letterObj.letter, word: primaryWord });
-    }, 1150);
-
-    const t2 = setTimeout(() => {
-      setActiveHighlightIndex(null);
-      setIsSpeakingSequence(false);
-    }, 2800);
-
-    sequenceTimersRef.current = [t1, t2];
-  }, [letterObj, primaryWord, playSfx, clearTimers]);
+  }, [playSfx, clearTimers]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -996,9 +962,6 @@ function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
   useEffect(() => {
     return () => {
       clearTimers();
-      if (typeof window !== "undefined" && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
     };
   }, [letterObj, clearTimers]);
 
@@ -1061,20 +1024,6 @@ function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
 
             <button
               type="button"
-              onClick={() => {
-                clearTimers();
-                playSfx("click");
-                speakLetter(letterObj);
-              }}
-              aria-label={`Ulangi bunyi huruf ${letterObj.letter}`}
-              className="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-2xl bg-gradient-to-b from-[#FEF3C7] to-[#FDE68A] border-b-4 border-[#D97706] text-[#92400E] font-display font-black text-xs sm:text-sm shadow-sm hover:-translate-y-0.5 active:border-b-0 active:translate-y-1 cursor-pointer transition-transform focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
-            >
-              <Volume2 size={16} aria-hidden="true" className="text-[#B45309]" />
-              <span className="hidden sm:inline">Bunyi Huruf</span>
-            </button>
-
-            <button
-              type="button"
               onClick={onClose}
               aria-label="Tutup jendela detail huruf"
               className="w-9 h-9 rounded-full bg-gradient-to-b from-rose-400 to-rose-600 hover:from-rose-500 hover:to-rose-700 border-b-2 border-rose-800 text-white flex items-center justify-center cursor-pointer transition-transform hover:scale-105 active:scale-95 shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-300"
@@ -1117,17 +1066,6 @@ function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
                 <span className="text-[#1E293B]">{remainingLetters}</span>
               </span>
             </div>
-
-            <div
-              className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-sans font-extrabold transition-colors shadow-2xs ${
-                isHighlighted
-                  ? "bg-[#1E293B] text-white"
-                  : "bg-white/95 group-hover:bg-white text-slate-700 border border-slate-200"
-              }`}
-            >
-              <Volume2 size={15} aria-hidden="true" />
-              <span>Dengar Kata</span>
-            </div>
           </button>
         </div>
 
@@ -1146,20 +1084,6 @@ function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
           >
             <ChevronLeft size={16} aria-hidden="true" />
             <span className="hidden sm:inline">Sebelumnya</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handlePlayAllSequence}
-            aria-label="Dengarkan nama huruf dan contoh kata secara berurutan"
-            className={`flex items-center gap-2 px-4 sm:px-6 py-2 rounded-2xl font-display font-bold text-xs sm:text-sm shadow-md cursor-pointer transition-transform border-b-4 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300 ${
-              isSpeakingSequence
-                ? "bg-gradient-to-b from-[#10B981] to-[#059669] text-white border-[#047857]"
-                : "bg-gradient-to-b from-[#0EA5E9] to-[#0284C7] text-white border-[#0369A1]"
-            }`}
-          >
-            <Play size={14} aria-hidden="true" className="fill-current" />
-            <span>{isSpeakingSequence ? "Memutar Suara..." : "Dengarkan"}</span>
           </button>
 
           <button

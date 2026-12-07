@@ -9,7 +9,7 @@ function Songbird({ bodyColor, beakColor = "#FF9F1C", wingDelay = 0, onClick }) 
   return (
     <div
       onClick={onClick}
-      className="cursor-pointer select-none group p-1"
+      className="pointer-events-auto cursor-pointer select-none group p-1"
       title="Sentuh burung untuk mendengar kicauannya"
     >
       <svg
@@ -61,6 +61,12 @@ function Songbird({ bodyColor, beakColor = "#FF9F1C", wingDelay = 0, onClick }) 
 }
 
 export default function FlyingBirds({ className = "" }) {
+  const { playSfx } = useAudio();
+  const handleChirp = (e) => {
+    e.stopPropagation();
+    playSfx("chirp");
+  };
+
   return (
     <div className={`absolute inset-0 overflow-hidden pointer-events-none select-none ${className}`}>
       {/* Bird 1: Pastel Yellow Songbird crossing high from left to right */}
@@ -75,7 +81,7 @@ export default function FlyingBirds({ className = "" }) {
           transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
           className="scale-75 sm:scale-85 opacity-75"
         >
-          <Songbird bodyColor="#FDE047" wingDelay={0} />
+          <Songbird bodyColor="#FDE047" wingDelay={0} onClick={handleChirp} />
         </motion.div>
       </motion.div>
 
@@ -92,7 +98,7 @@ export default function FlyingBirds({ className = "" }) {
           style={{ transform: "scaleX(-1)" }}
           className="scale-75 sm:scale-85 opacity-75"
         >
-          <Songbird bodyColor="#7DD3FC" wingDelay={0.15} />
+          <Songbird bodyColor="#7DD3FC" wingDelay={0.15} onClick={handleChirp} />
         </motion.div>
       </motion.div>
     </div>
