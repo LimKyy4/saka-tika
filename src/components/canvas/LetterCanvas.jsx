@@ -681,7 +681,7 @@ export default function LetterCanvas({
 
     completionHoldTimer.current = setTimeout(() => {
       onNextLetterRef.current?.(letterChar);
-    }, 350);
+    }, 150);
   };
 
   const completeActiveStroke = () => {

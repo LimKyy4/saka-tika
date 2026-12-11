@@ -119,7 +119,7 @@ export default function MengetikHurufView() {
     if (confettiRafRef.current) {
       cancelAnimationFrame(confettiRafRef.current);
     }
-    const end = Date.now() + 1800;
+    const end = Date.now() + 1150;
     const colors = ["#FDE047", "#F43F5E", "#38BDF8", "#34D399", "#C084FC", "#FB923C"];
 
     (function frame() {
@@ -178,8 +178,8 @@ export default function MengetikHurufView() {
             setShowCelebration(true);
             autoAdvanceTimer.current = setTimeout(() => {
               handleNextWord();
-            }, 2400);
-          }, 550);
+            }, 1350);
+          }, 150);
         } else {
           setActiveIndex(nextIndex);
         }
@@ -701,7 +701,7 @@ export default function MengetikHurufView() {
               initial={{ scale: 0.35, opacity: 0, y: 50 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.8, opacity: 0, y: -20 }}
-              transition={{ type: "spring", stiffness: 420, damping: 20 }}
+              transition={{ type: "spring", stiffness: 520, damping: 24 }}
               className="relative z-10 flex flex-col items-center justify-center text-center p-6 sm:p-8 max-w-lg w-full bg-gradient-to-b from-[#FFFDF8] via-[#FFF7ED] to-[#FEF3C7] rounded-[2.5rem] border-4 border-amber-300 border-b-8 border-b-amber-500 shadow-[0_20px_60px_rgba(0,0,0,0.5)] ring-8 ring-amber-400/50"
             >
               <motion.div

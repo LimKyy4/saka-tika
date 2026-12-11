@@ -202,12 +202,12 @@ export default function TemukanHurufView() {
     };
   }, [targetLetter, setupRound]);
 
-  // Multi-angle confetti fireworks (~2.2s)
+  // Multi-angle confetti fireworks (~1.2s)
   const fireFireworksRockets = () => {
     if (confettiRafRef.current) {
       cancelAnimationFrame(confettiRafRef.current);
     }
-    const end = Date.now() + 2200;
+    const end = Date.now() + 1200;
     const colors = ["#FDE047", "#F43F5E", "#38BDF8", "#34D399", "#C084FC", "#FB923C"];
 
     (function frame() {
@@ -361,13 +361,13 @@ export default function TemukanHurufView() {
 
             autoAdvanceTimer.current = setTimeout(() => {
               handleNextRound();
-            }, 2400);
+            }, 1350);
           }
           return next;
         });
         setPoppingIds((prev) => prev.filter((id) => id !== bubble.id));
         setFlyingCoins((prev) => prev.filter((c) => c.id !== coinId));
-      }, 420);
+      }, 240);
     } else {
       // Gentle rubbery bounce + jelly wobble on distractor tap (non-punitive)
       playRubberBoingSound();
@@ -938,7 +938,7 @@ export default function TemukanHurufView() {
               rotate: [0, 180, 360],
             }}
             transition={{
-              duration: 0.42,
+              duration: 0.24,
               ease: [0.16, 1, 0.3, 1],
             }}
             className="fixed -translate-x-1/2 -translate-y-1/2 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-b from-[#FDE047] via-[#FACC15] to-[#EAB308] border-2 border-[#FEF9C3] border-b-4 border-b-[#CA8A04] shadow-[0_0_24px_rgba(251,191,36,1),0_8px_16px_rgba(0,0,0,0.3)] flex items-center justify-center font-display font-black text-3xl sm:text-4xl text-[#0F172A] z-50"
@@ -979,7 +979,7 @@ export default function TemukanHurufView() {
               initial={{ scale: 0.35, opacity: 0, y: 50 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.8, opacity: 0, y: -20 }}
-              transition={{ type: "spring", stiffness: 420, damping: 20 }}
+              transition={{ type: "spring", stiffness: 520, damping: 24 }}
               className="relative z-10 flex flex-col items-center justify-center text-center p-6 sm:p-8 max-w-lg w-full bg-gradient-to-b from-[#FFFDF8] via-[#FFF7ED] to-[#FEF3C7] rounded-[2.5rem] border-4 border-amber-300 border-b-8 border-b-amber-500 shadow-[0_20px_60px_rgba(0,0,0,0.5)] ring-8 ring-amber-400/50"
             >
               <motion.div

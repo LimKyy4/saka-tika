@@ -296,7 +296,7 @@ export default function MelengkapiKataView() {
     if (confettiRafRef.current) {
       cancelAnimationFrame(confettiRafRef.current);
     }
-    const end = Date.now() + 1600;
+    const end = Date.now() + 1100;
     const colors = ["#34D399", "#38BDF8", "#FDE047", "#F472B6", "#FFFFFF"];
 
     (function frame() {
@@ -354,6 +354,7 @@ export default function MelengkapiKataView() {
 
           triggerConfettiRockets();
 
+          const advanceDelay = questionIndex < TOTAL_QUESTIONS - 1 ? 1100 : 250;
           autoAdvanceTimer.current = setTimeout(() => {
             if (questionIndex < TOTAL_QUESTIONS - 1) {
               setQuestionIndex((q) => q + 1);
@@ -364,7 +365,7 @@ export default function MelengkapiKataView() {
               setIsChampion(true);
               triggerConfettiRockets();
             }
-          }, 2000);
+          }, advanceDelay);
         }
       } else {
         playRubberBoingSound();
@@ -666,7 +667,7 @@ export default function MelengkapiKataView() {
         </div>
       ) : (
         /* TWO-ZONE GAMEPLAY WORKBENCH */
-        <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center max-w-4xl w-full mx-auto px-2 sm:px-4 pt-10 sm:pt-12 pb-8 overflow-hidden">
+        <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center max-w-4xl lg:max-w-5xl w-full mx-auto px-2 sm:px-4 pt-12 sm:pt-14 pb-6 overflow-hidden">
           {/* ZONE 1: Upper Unified Wooden Question Board (Picture + Sound + Incomplete Word Blocks) */}
           <motion.div
             ref={trayBoardRef}
@@ -674,27 +675,27 @@ export default function MelengkapiKataView() {
             initial={{ y: -14, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ type: "spring", stiffness: 420, damping: 22 }}
-            className={`relative max-w-4xl w-full mx-auto bg-gradient-to-b from-[#C87D32] via-[#B46924] to-[#924E14] border-4 border-[#FDE68A] border-b-[10px] border-b-[#6B3408] rounded-[2.25rem] p-4 md:p-5 shadow-[0_18px_36px_rgba(6,78,59,0.35)] transition-all ${
+            className={`relative max-w-4xl lg:max-w-5xl w-full mx-auto bg-gradient-to-b from-[#C87D32] via-[#B46924] to-[#924E14] border-4 border-[#FDE68A] border-b-[10px] border-b-[#6B3408] rounded-[2.25rem] p-3.5 sm:p-4 md:p-5 shadow-[0_18px_36px_rgba(6,78,59,0.35)] transition-all ${
               isDraggingAny ? "ring-4 ring-amber-300 shadow-[0_0_40px_rgba(251,191,36,0.65)]" : ""
             }`}
           >
             <div className="absolute top-2 inset-x-10 h-1 bg-white/35 rounded-full pointer-events-none" />
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 md:gap-6">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3.5 sm:gap-4 md:gap-6 lg:gap-7">
               {/* Left Side: Question Picture */}
               <div className="flex items-center sm:flex-col gap-3 sm:gap-2.5 shrink-0">
                 <motion.button
                   type="button"
-                  whileHover={{ scale: 1.06 }}
-                  whileTap={{ scale: 0.94 }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
                   animate={
                     isIllustrationBouncing
-                      ? { scale: [1, 1.18, 1], rotate: [-5, 5, 0] }
+                      ? { scale: [1, 1.14, 1], rotate: [-4, 4, 0] }
                       : {}
                   }
-                  transition={{ duration: 0.45, ease: "easeOut" }}
+                  transition={{ duration: 0.4, ease: "easeOut" }}
                   onClick={handleSpeakWord}
                   aria-label={`Gambar ${currentItem.word}`}
-                  className="w-28 h-28 md:w-32 md:h-32 rounded-2xl bg-[#FFFDF9] border-3 border-amber-200 p-2.5 shadow-md cursor-pointer flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+                  className="w-36 h-36 sm:w-40 sm:h-40 md:w-48 md:h-48 lg:w-56 lg:h-56 rounded-3xl bg-[#FFFDF9] border-3 border-amber-200 border-b-[6px] border-b-amber-300 p-1.5 sm:p-2 shadow-lg cursor-pointer flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
                 >
                   <WordIllustration
                     illustrationKey={currentItem.illustrationKey}
@@ -732,7 +733,7 @@ export default function MelengkapiKataView() {
                 </div>
 
                 {/* Recessed Dark-Wood Puzzle Channel Holding Word Blocks */}
-                <div className="bg-[#6B3408]/45 border-2 border-[#4E2304]/55 rounded-2xl px-3.5 py-4 md:px-5 md:py-5 shadow-inner flex items-center justify-center gap-2 sm:gap-2.5 md:gap-3 flex-nowrap">
+                <div className="bg-[#6B3408]/45 border-2 border-[#4E2304]/55 rounded-2xl px-2.5 py-3 sm:px-3.5 sm:py-4 md:px-5 md:py-5 shadow-inner flex items-center justify-center gap-1.5 sm:gap-2 md:gap-2.5 lg:gap-3 flex-nowrap">
                   {currentWordChars.map((char, index) => {
                     const isMissing = missingIndices.includes(index);
                     const isSolved = solvedIndices.includes(index);
@@ -765,7 +766,7 @@ export default function MelengkapiKataView() {
                                 }
                               : { duration: 0.25 }
                           }
-                          className={`relative w-13 h-17 sm:w-14 sm:h-18 md:w-16 md:h-20 lg:w-18 lg:h-22 rounded-2xl flex flex-col items-center justify-center font-display font-black text-3xl md:text-4xl transition-all select-none ${
+                          className={`relative w-11 h-14 sm:w-12 sm:h-16 md:w-14 md:h-20 lg:w-16 lg:h-20 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center font-display font-black text-2xl sm:text-3xl md:text-4xl transition-all select-none ${
                             isSolved
                               ? "bg-gradient-to-b from-[#10B981] to-[#047857] border-2 border-emerald-200 border-b-[6px] border-b-[#065F46] text-white shadow-lg"
                               : isActiveSlot
@@ -819,7 +820,7 @@ export default function MelengkapiKataView() {
                             : {}
                         }
                         aria-label={`Huruf ${char}`}
-                        className="relative w-13 h-17 sm:w-14 sm:h-18 md:w-16 md:h-20 lg:w-18 lg:h-22 rounded-2xl bg-[#FFFDF9] border-2 border-amber-200 border-b-[6px] border-b-amber-300 text-[#0F172A] shadow-md flex items-center justify-center font-display font-black text-3xl md:text-4xl select-none cursor-pointer"
+                        className="relative w-11 h-14 sm:w-12 sm:h-16 md:w-14 md:h-20 lg:w-16 lg:h-20 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border-2 border-amber-200 border-b-[6px] border-b-amber-300 text-[#0F172A] shadow-md flex items-center justify-center font-display font-black text-2xl sm:text-3xl md:text-4xl select-none cursor-pointer"
                       >
                         {char}
                       </motion.button>
@@ -831,7 +832,7 @@ export default function MelengkapiKataView() {
           </motion.div>
 
           {/* ZONE 2: Lower Contrasting Recessed Ivory-Emerald Answer Choice Dock */}
-          <div className="mt-5 md:mt-6 bg-[#FFFDF9]/95 border-4 border-emerald-200 border-b-[8px] border-b-emerald-400 rounded-[2rem] px-6 py-3.5 shadow-[0_14px_28px_rgba(6,78,59,0.28)] flex items-center justify-center gap-3.5 md:gap-5 z-20 shrink-0">
+          <div className="mt-4 md:mt-5 bg-[#FFFDF9]/95 border-4 border-emerald-200 border-b-[8px] border-b-emerald-400 rounded-[2rem] px-5 sm:px-6 py-3 sm:py-3.5 shadow-[0_14px_28px_rgba(6,78,59,0.28)] flex items-center justify-center gap-3 md:gap-5 z-20 shrink-0">
             {options.map((letter, optIdx) => {
               const isMatchingTarget = isCorrect && letter === expectedLetter;
               const isWobble = wobbleLetter === letter;
@@ -973,7 +974,7 @@ export default function MelengkapiKataView() {
               initial={{ scale: 0.35, opacity: 0, y: 50 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.8, opacity: 0, y: -20 }}
-              transition={{ type: "spring", stiffness: 420, damping: 20 }}
+              transition={{ type: "spring", stiffness: 520, damping: 24 }}
               className="relative z-10 flex flex-col items-center justify-center text-center p-6 sm:p-8 max-w-lg w-full bg-gradient-to-b from-[#FFFDF8] via-[#FFF9EE] to-[#FEF3C7] rounded-[2.5rem] border-4 border-amber-300 border-b-8 border-b-amber-500 shadow-[0_20px_60px_rgba(0,0,0,0.5)] ring-8 ring-amber-400/50"
             >
               <motion.div

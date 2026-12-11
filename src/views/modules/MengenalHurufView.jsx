@@ -904,7 +904,7 @@ function ToyLetterCard({
   );
 }
 
-// Floating Detail Card Modal (Single Big Hero Image + Name)
+// Floating Detail Card Modal (3 Vocabulary Picture Cards per Letter)
 function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
   const [activeHighlightIndex, setActiveHighlightIndex] = useState(null);
   const sequenceTimersRef = useRef([]);
@@ -922,23 +922,31 @@ function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
     setActiveHighlightIndex(null);
   }, []);
 
-  const primaryWord = letterObj.word || letterObj.examples?.[0]?.word || "";
-  const primaryIllustrationKey =
-    letterObj.illustrationKey || letterObj.examples?.[0]?.illustrationKey || "";
-  const initialLetter = primaryWord.charAt(0);
-  const remainingLetters = primaryWord.slice(1);
-  const isHighlighted = activeHighlightIndex === 0;
+  const examples = useMemo(() => {
+    if (Array.isArray(letterObj.examples) && letterObj.examples.length > 0) {
+      return letterObj.examples.slice(0, 3);
+    }
+    return [
+      {
+        word: letterObj.word || "",
+        illustrationKey: letterObj.illustrationKey || "",
+      },
+    ];
+  }, [letterObj]);
 
-  const handleWordClick = useCallback(() => {
-    clearTimers();
-    playSfx("click");
-    setActiveHighlightIndex(0);
+  const handleWordClick = useCallback(
+    (idx = 0) => {
+      clearTimers();
+      playSfx("click");
+      setActiveHighlightIndex(idx);
 
-    const timer = setTimeout(() => {
-      setActiveHighlightIndex(null);
-    }, 1500);
-    sequenceTimersRef.current.push(timer);
-  }, [playSfx, clearTimers]);
+      const timer = setTimeout(() => {
+        setActiveHighlightIndex(null);
+      }, 1100);
+      sequenceTimersRef.current.push(timer);
+    },
+    [playSfx, clearTimers]
+  );
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -950,14 +958,16 @@ function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
         onNavigate(1);
       } else if (e.key === " ") {
         e.preventDefault();
-        handleWordClick();
+        handleWordClick(0);
+      } else if (e.key >= "1" && e.key <= String(examples.length)) {
+        handleWordClick(Number(e.key) - 1);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose, onNavigate, handleWordClick]);
+  }, [onClose, onNavigate, handleWordClick, examples.length]);
 
   useEffect(() => {
     return () => {
@@ -976,11 +986,11 @@ function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/55 select-none"
     >
       <motion.div
-        initial={{ scale: 0.9, opacity: 0, y: 14 }}
+        initial={{ scale: 0.92, opacity: 0, y: 14 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.9, opacity: 0, y: 14 }}
-        transition={{ duration: 0.18, ease: "easeOut" }}
-        className="max-w-xl w-full max-h-[90vh] rounded-[2rem] bg-gradient-to-b from-sky-50 via-white to-amber-50/70 border-4 border-white shadow-2xl p-4 sm:p-5 flex flex-col justify-between overflow-hidden relative"
+        exit={{ scale: 0.92, opacity: 0, y: 14 }}
+        transition={{ duration: 0.16, ease: "easeOut" }}
+        className="max-w-3xl w-full max-h-[92vh] rounded-[2rem] bg-gradient-to-b from-sky-50 via-white to-amber-50/70 border-4 border-white shadow-2xl p-4 sm:p-5 flex flex-col justify-between overflow-hidden relative"
       >
         <div className="absolute top-1 inset-x-4 h-[1.5px] bg-white/80 rounded-full pointer-events-none" />
 
@@ -1026,47 +1036,57 @@ function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
               type="button"
               onClick={onClose}
               aria-label="Tutup jendela detail huruf"
-              className="w-9 h-9 rounded-full bg-gradient-to-b from-rose-400 to-rose-600 hover:from-rose-500 hover:to-rose-700 border-b-2 border-rose-800 text-white flex items-center justify-center cursor-pointer transition-transform hover:scale-105 active:scale-95 shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-300"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-b from-rose-400 to-rose-600 hover:from-rose-500 hover:to-rose-700 border-b-2 border-rose-800 text-white flex items-center justify-center cursor-pointer transition-transform hover:scale-105 active:scale-95 shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-300"
             >
               <X size={18} aria-hidden="true" strokeWidth={2.8} />
             </button>
           </div>
         </div>
 
-        {/* Single Large Hero Word & Illustration Card */}
-        <div className="flex items-center justify-center my-auto py-2 sm:py-3 flex-1 min-h-0">
-          <button
-            key={primaryWord}
-            type="button"
-            onClick={handleWordClick}
-            aria-label={`Contoh kata ${primaryWord}`}
-            className={`group relative w-full max-w-xs sm:max-w-sm flex flex-col items-center justify-center gap-2 sm:gap-2.5 p-4 sm:p-5 rounded-3xl border-3 cursor-pointer transition-all select-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-400 bg-gradient-to-b from-[#FFF7ED] via-[#FFEDD5] to-[#FED7AA]/75 border-orange-300 border-b-[7px] border-b-orange-400 shadow-md hover:-translate-y-1 hover:shadow-lg active:translate-y-1 active:border-b-[3px] ${
-              isHighlighted
-                ? "ring-4 ring-amber-400 ring-offset-2 -translate-y-1 scale-[1.03]"
-                : ""
-            }`}
-          >
-            <div className="w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 flex items-center justify-center p-2.5 bg-white/95 rounded-3xl shadow-inner border-2 border-white group-hover:scale-105 transition-transform">
-              <WordIllustration
-                illustrationKey={primaryIllustrationKey}
-                word={primaryWord}
-                color={crispColor}
-                className="w-full h-full object-contain"
-              />
-            </div>
+        {/* 3 Vocabulary Picture Cards */}
+        <div className="my-auto py-3 sm:py-4 flex-1 min-h-0 overflow-y-auto flex items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 w-full">
+            {examples.map((ex, idx) => {
+              const initialLetter = ex.word.charAt(0);
+              const remainingLetters = ex.word.slice(1);
+              const isHighlighted = activeHighlightIndex === idx;
 
-            <div className="text-center">
-              <span className="font-display font-black text-3xl sm:text-4xl leading-none drop-shadow-2xs">
-                <span
-                  className="inline-block transition-transform"
-                  style={{ color: crispColor }}
+              return (
+                <button
+                  key={`${letterObj.letter}-${ex.word}-${idx}`}
+                  type="button"
+                  onClick={() => handleWordClick(idx)}
+                  aria-label={`Contoh kata ${ex.word}`}
+                  className={`group relative w-full flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-3.5 sm:gap-3 p-3 sm:p-4 rounded-3xl border-3 cursor-pointer transition-all select-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-400 bg-gradient-to-b from-[#FFF7ED] via-[#FFEDD5] to-[#FED7AA]/75 border-orange-300 border-b-[6px] border-b-orange-400 shadow-md hover:-translate-y-1 hover:shadow-lg active:translate-y-1 active:border-b-[3px] ${
+                    isHighlighted
+                      ? "ring-4 ring-amber-400 ring-offset-2 -translate-y-1 scale-[1.03]"
+                      : ""
+                  }`}
                 >
-                  {initialLetter}
-                </span>
-                <span className="text-[#1E293B]">{remainingLetters}</span>
-              </span>
-            </div>
-          </button>
+                  <div className="w-20 h-20 sm:w-32 sm:h-32 md:w-36 md:h-36 shrink-0 flex items-center justify-center p-2 bg-white/95 rounded-2xl sm:rounded-3xl shadow-inner border-2 border-white group-hover:scale-105 transition-transform">
+                    <WordIllustration
+                      illustrationKey={ex.illustrationKey}
+                      word={ex.word}
+                      color={crispColor}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+
+                  <div className="text-left sm:text-center min-w-0">
+                    <span className="font-display font-black text-2xl sm:text-2xl md:text-[1.65rem] leading-tight drop-shadow-2xs break-words">
+                      <span
+                        className="inline-block transition-transform"
+                        style={{ color: crispColor }}
+                      >
+                        {initialLetter}
+                      </span>
+                      <span className="text-[#1E293B]">{remainingLetters}</span>
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Modal Footer */}

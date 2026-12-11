@@ -192,7 +192,7 @@ export default function MenulisHurufView() {
     }
   }, [mode, selectedIdx]);
 
-  // Invoked by LetterCanvas immediately after the 1.8s completed-ink hold
+  // Invoked by LetterCanvas right after completion hold
   const handleTriggerCelebration = useCallback(
     (completedChar) => {
       playSfx("fanfare");
@@ -226,7 +226,7 @@ export default function MenulisHurufView() {
       }
       autoAdvanceTimerRef.current = setTimeout(() => {
         advanceToNextLetter();
-      }, 2200);
+      }, 1350);
     },
     [playSfx, advanceToNextLetter]
   );
@@ -595,7 +595,7 @@ export default function MenulisHurufView() {
               initial={{ scale: 0.35, opacity: 0, y: 40 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.85, opacity: 0, y: -20 }}
-              transition={{ type: "spring", stiffness: 420, damping: 20 }}
+              transition={{ type: "spring", stiffness: 520, damping: 24 }}
               className="relative z-10 flex flex-col items-center justify-center text-center px-8 py-6 max-w-md w-full bg-[#FFFDF9] rounded-[2rem] border-4 border-amber-300 border-b-8 border-b-amber-500 shadow-[0_20px_50px_rgba(15,23,42,0.35)] ring-8 ring-amber-400/40"
             >
               {/* Rotating Warm Golden Radial Sunburst Rays */}
