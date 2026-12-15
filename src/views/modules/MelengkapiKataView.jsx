@@ -734,14 +734,13 @@ export default function MelengkapiKataView() {
               }
               onClick={handleSpeakWord}
               aria-label={`Gambar ${currentItem.word}`}
-              className="h-[28vh] sm:h-[32vh] md:h-[34vh] min-h-[165px] max-h-[280px] aspect-square rounded-[2rem] sm:rounded-[2.25rem] bg-[#FFFDF9] border-[4px] sm:border-[5px] border-amber-300 border-b-[7px] sm:border-b-[8px] border-b-amber-500 shadow-[0_18px_38px_rgba(6,78,59,0.35)] p-2.5 sm:p-3 flex items-center justify-center shrink-0 cursor-pointer relative focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+              className="h-[28vh] sm:h-[32vh] md:h-[34vh] min-h-[165px] max-h-[280px] aspect-square rounded-[2rem] sm:rounded-[2.25rem] bg-[#FEF3C7] border-[4px] sm:border-[5px] border-amber-400 border-b-[7px] sm:border-b-[8px] border-b-amber-500 shadow-[0_18px_38px_rgba(6,78,59,0.35)] p-1.5 sm:p-2 overflow-hidden flex items-center justify-center shrink-0 cursor-pointer relative focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
             >
               <WordIllustration
                 illustrationKey={currentItem.illustrationKey}
                 word={currentItem.word}
                 color={currentItem.color}
-                showBadge={false}
-                className="w-full h-full object-contain drop-shadow-sm"
+                className="w-full h-full rounded-[1.35rem] sm:rounded-[1.5rem]"
               />
             </motion.button>
           </div>

@@ -480,13 +480,12 @@ export default function MengetikHurufView() {
             }
             onClick={handleSpeakTargetWord}
             aria-label={`Gambar ${currentWord}`}
-            className="h-[35vh] min-h-[220px] max-h-[300px] aspect-square rounded-[2.25rem] bg-[#FFFDF9] border-[5px] border-amber-300 border-b-[8px] border-b-amber-500 shadow-[0_18px_38px_rgba(131,24,67,0.38)] p-3 flex items-center justify-center shrink-0 cursor-pointer relative focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+            className="h-[35vh] min-h-[220px] max-h-[300px] aspect-square rounded-[2.25rem] bg-[#FEF3C7] border-[5px] border-amber-400 border-b-[8px] border-b-amber-500 shadow-[0_18px_38px_rgba(131,24,67,0.38)] p-2 overflow-hidden flex items-center justify-center shrink-0 cursor-pointer relative focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
           >
             <WordIllustration
               word={currentWord}
               illustrationKey={currentWord.toLowerCase()}
-              showBadge={false}
-              className="w-full h-full object-contain drop-shadow-sm"
+              className="w-full h-full rounded-[1.55rem]"
             />
           </motion.button>
         </div>

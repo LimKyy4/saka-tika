@@ -1063,12 +1063,12 @@ function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
                       : ""
                   }`}
                 >
-                  <div className="w-20 h-20 sm:w-32 sm:h-32 md:w-36 md:h-36 shrink-0 flex items-center justify-center p-2 bg-white/95 rounded-2xl sm:rounded-3xl shadow-inner border-2 border-white group-hover:scale-105 transition-transform">
+                  <div className="w-20 h-20 sm:w-32 sm:h-32 md:w-36 md:h-36 shrink-0 flex items-center justify-center p-1.5 bg-[#CCFBF1] rounded-2xl sm:rounded-3xl shadow-inner border-2 border-[#5EEAD4] overflow-hidden group-hover:scale-105 transition-transform">
                     <WordIllustration
                       illustrationKey={ex.illustrationKey}
                       word={ex.word}
                       color={crispColor}
-                      className="w-full h-full object-contain"
+                      className="w-full h-full rounded-xl sm:rounded-2xl"
                     />
                   </div>
 

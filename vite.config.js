@@ -16,7 +16,7 @@ export default defineConfig({
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
         dontCacheBustURLsMatching: /-[a-zA-Z0-9_-]{8}\.(?:js|css)$/,
-        globPatterns: ['**/*.{js,css,html,svg,webmanifest,png,jpg,mp3}'],
+        globPatterns: ['**/*.{js,css,html,svg,webmanifest,png,jpg,webp,mp3}'],
         globIgnores: [
           '**/*.jfif',
           'assets/bintang-emas.png',
