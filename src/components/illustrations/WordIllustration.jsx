@@ -147,6 +147,8 @@ export const BADGE_MAP = {
   kereta: { bg: "#E0F2FE", border: "#BAE6FD" },
   bebek: { bg: "#FEF9C3", border: "#FEF08A" },
   kuda: { bg: "#EDE9FE", border: "#DDD6FE" },
+  kasur: { bg: "#FEF3C7", border: "#FDE68A" },
+  nugget: { bg: "#FFEDD5", border: "#FED7AA" },
 };
 
 export default function WordIllustration({

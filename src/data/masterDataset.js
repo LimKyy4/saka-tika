@@ -144,7 +144,7 @@ export const ALPHABET_DATA = [
     examples: [
       { word: "Kucing", illustrationKey: "kucing" },
       { word: "Kupu-kupu", illustrationKey: "kupu_kupu" },
-      { word: "Kapal", illustrationKey: "kapal" },
+      { word: "Kasur", illustrationKey: "kasur" },
     ],
   },
   {
@@ -182,7 +182,7 @@ export const ALPHABET_DATA = [
     illustrationKey: "nanas",
     examples: [
       { word: "Nanas", illustrationKey: "nanas" },
-      { word: "Naga", illustrationKey: "naga" },
+      { word: "Nugget", illustrationKey: "nugget" },
       { word: "Nyamuk", illustrationKey: "nyamuk" },
     ],
   },
