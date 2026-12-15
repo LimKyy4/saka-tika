@@ -10,7 +10,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import {
   RotateCcw,
-  Shuffle,
   Check,
   Puzzle,
   Layers,
@@ -26,7 +25,7 @@ import {
   playHoverSound,
   playClickSound,
   playXylophoneNote,
-  playSunChime,
+  playBubblePopSound,
 } from "../../utils/soundSynthesizer.js";
 import { ShuffleQueue } from "../../utils/shuffleQueue.js";
 import WordIllustration from "../../components/illustrations/WordIllustration.jsx";
@@ -185,6 +184,7 @@ export default function MelengkapiKataView() {
   const [isIllustrationBouncing, setIsIllustrationBouncing] = useState(false);
   const [spinPuzzleIdx, setSpinPuzzleIdx] = useState(null);
   const [tappedTileIdx, setTappedTileIdx] = useState(null);
+  const [poppedBubbles, setPoppedBubbles] = useState({});
 
   const trayBoardRef = useRef(null);
   const activeSlotRef = useRef(null);
@@ -452,26 +452,6 @@ export default function MelengkapiKataView() {
     setTimeout(() => setIsIllustrationBouncing(false), 600);
   }, [playSfx]);
 
-  const handleResetCurrent = useCallback(() => {
-    if (autoAdvanceTimer.current) {
-      clearTimeout(autoAdvanceTimer.current);
-      autoAdvanceTimer.current = null;
-    }
-    playHoverSound();
-    setupRound(currentItem, activeLevel);
-  }, [currentItem, activeLevel, setupRound]);
-
-  const handleNextWord = useCallback(() => {
-    if (autoAdvanceTimer.current) {
-      clearTimeout(autoAdvanceTimer.current);
-      autoAdvanceTimer.current = null;
-    }
-    playHoverSound();
-    if (shuffleQueueRef.current) {
-      setCurrentIndex(shuffleQueueRef.current.next());
-    }
-  }, []);
-
   const handleMascotTap = () => {
     playHoverSound();
     setIsMascotCheering(true);
@@ -490,6 +470,26 @@ export default function MelengkapiKataView() {
     setTimeout(() => setTappedTileIdx(null), 400);
   };
 
+  const handlePopBubble = (idx) => {
+    playBubblePopSound(idx % 4);
+    setPoppedBubbles((prev) => ({ ...prev, [idx]: true }));
+    setTimeout(() => {
+      setPoppedBubbles((prev) => ({ ...prev, [idx]: false }));
+    }, 1200);
+  };
+
+  const ambientBubbles = useMemo(
+    () => [
+      { left: 9, bottom: 14, size: 22, duration: 7.2, delay: 0 },
+      { left: 20, bottom: 18, size: 15, duration: 6.4, delay: 1.5 },
+      { left: 32, bottom: 12, size: 24, duration: 8.1, delay: 0.7 },
+      { left: 56, bottom: 13, size: 25, duration: 8.4, delay: 1.1 },
+      { left: 72, bottom: 18, size: 17, duration: 6.8, delay: 2.4 },
+      { left: 86, bottom: 15, size: 22, duration: 7.7, delay: 0.4 },
+    ],
+    []
+  );
+
   const handleRestartGame = () => {
     playHoverSound();
     setQuestionIndex(0);
@@ -501,28 +501,38 @@ export default function MelengkapiKataView() {
   };
 
   return (
-    <main className="relative w-screen h-screen max-h-screen overflow-hidden flex flex-col justify-between select-none p-3 sm:p-4 md:p-5">
-      {/* ── 1. Emerald-Mint Workshop Backdrop ── */}
-      <div
-        className="fixed inset-0 w-full h-full pointer-events-none z-0"
-        style={{
-          background:
-            "linear-gradient(180deg, #34D399 0%, #10B981 35%, #059669 70%, #047857 100%)",
-        }}
-      />
+    <main className="relative z-10 w-screen h-screen max-h-screen overflow-hidden flex flex-col justify-between select-none p-3 sm:p-4">
+      {/* ── 1. Living Emerald-Mint Workshop Backdrop ── */}
+      <div className="fixed inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
+        <div
+          className="absolute inset-0 w-full h-full"
+          style={{
+            background:
+              "linear-gradient(180deg, #34D399 0%, #10B981 35%, #059669 70%, #047857 100%)",
+          }}
+        />
 
-      <motion.div
-        className="fixed inset-0 w-full h-full pointer-events-none z-0"
-        animate={{ opacity: [0.35, 0.55, 0.35] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        style={{
-          background:
-            "radial-gradient(circle at 50% 46%, rgba(254, 243, 199, 0.45) 0%, rgba(167, 243, 208, 0.2) 48%, rgba(4, 120, 87, 0.8) 100%)",
-        }}
-      />
+        {/* Upper-Center Diagonal Spotlight Beams (matching MengetikHuruf stage depth) */}
+        <div
+          aria-hidden="true"
+          className="absolute -top-12 left-1/2 -translate-x-1/2 w-[135vw] h-[85vh] opacity-25"
+          style={{
+            background:
+              "conic-gradient(from 156deg at 50% 0%, transparent 0deg, rgba(236,253,245,0.5) 14deg, transparent 28deg, rgba(254,243,199,0.45) 42deg, transparent 56deg, rgba(236,253,245,0.5) 70deg, transparent 86deg)",
+          }}
+        />
 
-      {/* Ambient Floating Puzzle Pieces & Light Motes (Clear of HUD Corners) */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <motion.div
+          className="absolute inset-0 w-full h-full"
+          animate={{ opacity: [0.35, 0.55, 0.35] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 38%, rgba(254, 243, 199, 0.45) 0%, rgba(167, 243, 208, 0.2) 48%, rgba(4, 120, 87, 0.8) 100%)",
+          }}
+        />
+
+        {/* Ambient Floating Puzzle Pieces & Light Motes (Clear of HUD Corners) */}
         <motion.div
           onClick={() => handleTapPuzzlePiece(0)}
           animate={
@@ -536,7 +546,7 @@ export default function MelengkapiKataView() {
               ? { duration: 0.65, ease: "easeOut" }
               : { duration: 5.5, repeat: Infinity, ease: "easeInOut" }
           }
-          className="hidden sm:block absolute top-22 left-6 w-16 h-16 md:w-20 md:h-20 opacity-30 hover:opacity-75 pointer-events-auto cursor-pointer drop-shadow-md text-emerald-100"
+          className="hidden sm:block absolute top-20 sm:top-24 left-6 w-16 h-16 md:w-20 md:h-20 opacity-30 hover:opacity-75 pointer-events-auto cursor-pointer drop-shadow-md text-emerald-100"
         >
           <Puzzle size={72} className="w-full h-full stroke-[1.5]" />
         </motion.div>
@@ -554,20 +564,22 @@ export default function MelengkapiKataView() {
               ? { duration: 0.65, ease: "easeOut" }
               : { duration: 6.0, repeat: Infinity, ease: "easeInOut", delay: 0.5 }
           }
-          className="hidden sm:block absolute top-22 right-6 w-16 h-16 md:w-20 md:h-20 opacity-30 hover:opacity-75 pointer-events-auto cursor-pointer drop-shadow-md text-emerald-100 -scale-x-100"
+          className="hidden sm:block absolute top-20 sm:top-24 right-6 w-16 h-16 md:w-20 md:h-20 opacity-30 hover:opacity-75 pointer-events-auto cursor-pointer drop-shadow-md text-emerald-100 -scale-x-100"
         >
           <Puzzle size={72} className="w-full h-full stroke-[1.5]" />
         </motion.div>
 
         {[
-          { top: "14%", left: "14%", size: 12, color: "#FEF08A" },
-          { top: "20%", left: "86%", size: 12, color: "#FFFFFF" },
-          { top: "36%", left: "8%", size: 10, color: "#A7F3D0" },
-          { top: "38%", left: "92%", size: 11, color: "#FDE047" },
+          { top: "16%", left: "14%", size: 11, color: "#FEF08A" },
+          { top: "22%", left: "86%", size: 11, color: "#FFFFFF" },
+          { top: "38%", left: "8%", size: 10, color: "#A7F3D0" },
+          { top: "40%", left: "92%", size: 10, color: "#FDE047" },
+          { top: "54%", left: "12%", size: 9, color: "#7DD3FC" },
+          { top: "56%", left: "88%", size: 9, color: "#FEF08A" },
         ].map((sp, sIdx) => (
           <motion.div
             key={sIdx}
-            className="absolute rounded-full pointer-events-none"
+            className={`absolute pointer-events-none ${sIdx % 2 === 0 ? "rounded-full" : "rounded-sm rotate-45"}`}
             style={{
               top: sp.top,
               left: sp.left,
@@ -576,26 +588,58 @@ export default function MelengkapiKataView() {
               backgroundColor: sp.color,
               boxShadow: `0 0 10px ${sp.color}`,
             }}
-            animate={{ opacity: [0.3, 0.85, 0.3], scale: [0.85, 1.25, 0.85] }}
-            transition={{ duration: 3 + sIdx * 0.4, repeat: Infinity, delay: sIdx * 0.5 }}
+            animate={{ y: [0, -12, 0], opacity: [0.35, 0.85, 0.35], scale: [0.9, 1.2, 0.9] }}
+            transition={{ duration: 3.4 + sIdx * 0.35, repeat: Infinity, delay: sIdx * 0.4 }}
           />
         ))}
-      </div>
 
-      {/* Layered Emerald Meadow Hills along Bottom Edge */}
-      <div className="fixed bottom-0 inset-x-0 pointer-events-none z-0 h-28 sm:h-36 overflow-hidden">
-        <svg viewBox="0 0 1440 160" preserveAspectRatio="none" className="w-full h-full block">
-          <path
-            d="M0,90 C320,40 560,110 880,60 C1160,20 1340,80 1440,50 L1440,160 L0,160 Z"
-            fill="#065F46"
-            opacity="0.8"
-          />
-          <path
-            d="M0,115 C260,80 620,135 960,95 C1220,65 1360,110 1440,90 L1440,160 L0,160 Z"
-            fill="#047857"
-            opacity="0.95"
-          />
-        </svg>
+        {/* Translucent Floating Bubbles */}
+        {ambientBubbles.map((ab, idx) => {
+          if (poppedBubbles[idx]) return null;
+          return (
+            <motion.div
+              key={`ab-${idx}`}
+              onClick={() => handlePopBubble(idx)}
+              className="absolute rounded-full border border-white/60 pointer-events-auto cursor-pointer"
+              style={{
+                left: `${ab.left}%`,
+                bottom: `${ab.bottom}%`,
+                width: `${ab.size}px`,
+                height: `${ab.size}px`,
+                background:
+                  "radial-gradient(circle at 35% 35%, rgba(255,255,255,0.92) 0%, rgba(167,243,208,0.4) 45%, rgba(16,185,129,0.22) 100%)",
+                boxShadow: "inset 0 0 8px rgba(255,255,255,0.8), 0 0 10px rgba(255,255,255,0.35)",
+                opacity: 0.45,
+              }}
+              whileHover={{ scale: 1.25 }}
+              whileTap={{ scale: 0.7 }}
+              animate={{
+                y: [-10, -80, -150],
+                x: [0, idx % 2 === 0 ? 12 : -12, 0],
+                opacity: [0.35, 0.65, 0],
+              }}
+              transition={{ duration: ab.duration, repeat: Infinity, delay: ab.delay, ease: "easeInOut" }}
+            >
+              <div className="absolute top-1 left-1.5 w-1.5 h-1 bg-white/95 rounded-full -rotate-45" />
+            </motion.div>
+          );
+        })}
+
+        {/* Layered Emerald Meadow Hills along Bottom Edge */}
+        <div className="absolute bottom-0 inset-x-0 pointer-events-none h-24 sm:h-32 overflow-hidden opacity-85">
+          <svg viewBox="0 0 1440 160" preserveAspectRatio="none" className="w-full h-full block">
+            <path
+              d="M0,90 C320,40 560,110 880,60 C1160,20 1340,80 1440,50 L1440,160 L0,160 Z"
+              fill="#065F46"
+              opacity="0.8"
+            />
+            <path
+              d="M0,115 C260,80 620,135 960,95 C1220,65 1360,110 1440,90 L1440,160 L0,160 Z"
+              fill="#047857"
+              opacity="0.95"
+            />
+          </svg>
+        </div>
       </div>
 
       {/* Compact Top-Left "Ganti Level" Pill During Play (Sits Right Beside Menu Button) */}
@@ -666,173 +710,149 @@ export default function MelengkapiKataView() {
           </div>
         </div>
       ) : (
-        /* TWO-ZONE GAMEPLAY WORKBENCH */
-        <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center max-w-4xl lg:max-w-5xl w-full mx-auto px-2 sm:px-4 pt-12 sm:pt-14 pb-6 overflow-hidden">
-          {/* ZONE 1: Upper Unified Wooden Question Board (Picture + Sound + Incomplete Word Blocks) */}
-          <motion.div
+        /* VERTICAL CENTER-STACKED STAGE (Unified with MengetikHurufView + Answer Dock) */
+        <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center max-w-4xl w-full mx-auto px-2 sm:px-4 pt-12 sm:pt-14 pb-2 overflow-hidden">
+          {/* TIER 1 (Top-Center): Hero Picture Box Container & Spotlight Halo */}
+          <div className="relative flex items-center justify-center shrink-0">
+            <div
+              aria-hidden="true"
+              className="absolute -inset-8 rounded-full bg-[radial-gradient(circle,rgba(254,243,199,0.58)_0%,transparent_70%)] blur-xl pointer-events-none -z-10"
+            />
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.05, y: -3 }}
+              whileTap={{ scale: 0.95 }}
+              animate={
+                isIllustrationBouncing
+                  ? { scale: [1, 1.14, 1], rotate: [-4, 4, 0] }
+                  : { y: [0, -3, 0] }
+              }
+              transition={
+                isIllustrationBouncing
+                  ? { duration: 0.45, ease: "easeOut" }
+                  : { duration: 3.8, repeat: Infinity, ease: "easeInOut" }
+              }
+              onClick={handleSpeakWord}
+              aria-label={`Gambar ${currentItem.word}`}
+              className="h-[28vh] sm:h-[32vh] md:h-[34vh] min-h-[165px] max-h-[280px] aspect-square rounded-[2rem] sm:rounded-[2.25rem] bg-[#FFFDF9] border-[4px] sm:border-[5px] border-amber-300 border-b-[7px] sm:border-b-[8px] border-b-amber-500 shadow-[0_18px_38px_rgba(6,78,59,0.35)] p-2.5 sm:p-3 flex items-center justify-center shrink-0 cursor-pointer relative focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+            >
+              <WordIllustration
+                illustrationKey={currentItem.illustrationKey}
+                word={currentItem.word}
+                color={currentItem.color}
+                showBadge={false}
+                className="w-full h-full object-contain drop-shadow-sm"
+              />
+            </motion.button>
+          </div>
+
+          {/* TIER 2 (Lower-Center): Bright 3D Toy Key-Tray with Chunky True-Square Blocks */}
+          <div
             ref={trayBoardRef}
-            layout
-            initial={{ y: -14, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 420, damping: 22 }}
-            className={`relative max-w-4xl lg:max-w-5xl w-full mx-auto bg-gradient-to-b from-[#C87D32] via-[#B46924] to-[#924E14] border-4 border-[#FDE68A] border-b-[10px] border-b-[#6B3408] rounded-[2.25rem] p-3.5 sm:p-4 md:p-5 shadow-[0_18px_36px_rgba(6,78,59,0.35)] transition-all ${
+            className={`mt-3.5 sm:mt-4 bg-white/25 backdrop-blur-md border-2 border-white/50 border-b-[6px] border-b-emerald-950/30 rounded-[1.75rem] sm:rounded-[2rem] px-3.5 py-2.5 sm:px-6 sm:py-3.5 shadow-[0_16px_32px_rgba(6,78,59,0.28)] flex flex-nowrap items-center justify-center gap-2 sm:gap-3 md:gap-3.5 relative shrink-0 z-20 max-w-full transition-all ${
               isDraggingAny ? "ring-4 ring-amber-300 shadow-[0_0_40px_rgba(251,191,36,0.65)]" : ""
             }`}
           >
-            <div className="absolute top-2 inset-x-10 h-1 bg-white/35 rounded-full pointer-events-none" />
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3.5 sm:gap-4 md:gap-6 lg:gap-7">
-              {/* Left Side: Question Picture */}
-              <div className="flex items-center sm:flex-col gap-3 sm:gap-2.5 shrink-0">
+            {currentWordChars.map((char, index) => {
+              const isMissing = missingIndices.includes(index);
+              const isSolved = solvedIndices.includes(index);
+              const isActiveSlot = index === activeMissingIndex;
+              const isTapped = tappedTileIdx === index;
+
+              if (isMissing) {
+                return (
+                  <motion.div
+                    key={`missing-${index}`}
+                    ref={isActiveSlot ? activeSlotRef : null}
+                    animate={
+                      isSolved
+                        ? { scale: [0.55, 1.18, 0.96, 1], y: [6, -4, 0] }
+                        : isActiveSlot
+                        ? {
+                            scale: isDraggingAny ? [1.06, 1.14, 1.06] : [1, 1.03, 1],
+                            y: [0, -2, 0],
+                          }
+                        : {}
+                    }
+                    transition={
+                      isSolved
+                        ? { duration: 0.45, ease: "easeOut" }
+                        : isActiveSlot
+                        ? {
+                            duration: isDraggingAny ? 0.8 : 1.7,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                          }
+                        : { duration: 0.25 }
+                    }
+                    className={`relative w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 aspect-square rounded-2xl font-display font-black text-2xl sm:text-3xl md:text-4xl leading-none flex items-center justify-center select-none transition-colors ${
+                      isSolved
+                        ? "bg-gradient-to-b from-[#34D399] via-[#10B981] to-[#047857] border-2 border-emerald-200 border-b-[6px] sm:border-b-[7px] border-b-[#065F46] text-white shadow-md"
+                        : isActiveSlot
+                        ? isDraggingAny
+                          ? "bg-gradient-to-b from-[#FFFBEB] via-[#FEF08A] to-[#FDE047] border-3 border-dashed border-amber-500 border-b-[6px] sm:border-b-[7px] border-b-amber-600 text-[#0F172A] shadow-[0_0_32px_rgba(253,224,71,1)] scale-105"
+                          : "bg-gradient-to-b from-[#FFFBEB] to-[#FDE68A] border-3 border-amber-400 border-b-[6px] sm:border-b-[7px] border-b-amber-600 text-[#0F172A] shadow-[0_0_26px_rgba(253,224,71,0.9)]"
+                        : "bg-[#FFFDF9]/85 border-2 border-emerald-200/80 border-b-[6px] sm:border-b-[7px] border-b-emerald-300/90 text-slate-400/70 shadow-sm"
+                    }`}
+                  >
+                    <div className="absolute top-1.5 inset-x-2.5 sm:inset-x-3 h-1.5 rounded-full bg-white/55 pointer-events-none" />
+
+                    {isSolved ? (
+                      <>
+                        <span className="drop-shadow-xs">{char}</span>
+                        <motion.div
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          aria-hidden="true"
+                          className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-white border border-emerald-600 flex items-center justify-center text-emerald-700 shadow-xs"
+                        >
+                          <Check size={11} strokeWidth={3.5} />
+                        </motion.div>
+                      </>
+                    ) : isActiveSlot ? (
+                      <>
+                        <span className="text-[#B45309] font-black">_</span>
+                        <div className="absolute bottom-1.5 sm:bottom-2 inset-x-3 h-1.5 bg-amber-600 rounded-full animate-pulse" />
+                      </>
+                    ) : (
+                      <span className="text-slate-400/60 font-black">_</span>
+                    )}
+                  </motion.div>
+                );
+              }
+
+              return (
                 <motion.button
+                  key={`known-${index}`}
                   type="button"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  onClick={() => handleTileClick(index)}
+                  whileHover={{ y: -3, scale: 1.05 }}
                   animate={
-                    isIllustrationBouncing
-                      ? { scale: [1, 1.14, 1], rotate: [-4, 4, 0] }
+                    isCorrect
+                      ? { y: [-8, 0, -4, 0], scale: [1, 1.05, 1] }
+                      : isTapped
+                      ? { y: [0, 4, 0], scale: [1, 0.96, 1.04, 1] }
                       : {}
                   }
-                  transition={{ duration: 0.4, ease: "easeOut" }}
-                  onClick={handleSpeakWord}
-                  aria-label={`Gambar ${currentItem.word}`}
-                  className="w-36 h-36 sm:w-40 sm:h-40 md:w-48 md:h-48 lg:w-56 lg:h-56 rounded-3xl bg-[#FFFDF9] border-3 border-amber-200 border-b-[6px] border-b-amber-300 p-1.5 sm:p-2 shadow-lg cursor-pointer flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+                  transition={
+                    isCorrect
+                      ? { duration: 0.55, delay: index * 0.07, repeat: 1, ease: "easeOut" }
+                      : isTapped
+                      ? { duration: 0.25, ease: "easeOut" }
+                      : { duration: 0.25 }
+                  }
+                  aria-label={`Huruf ${char}`}
+                  className="relative w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 aspect-square rounded-2xl bg-[#FFFDF9] border-2 border-emerald-200 border-b-[6px] sm:border-b-[7px] border-b-emerald-300 text-[#0F172A] shadow-md flex items-center justify-center font-display font-black text-2xl sm:text-3xl md:text-4xl leading-none select-none cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
                 >
-                  <WordIllustration
-                    illustrationKey={currentItem.illustrationKey}
-                    word={currentItem.word}
-                    color={currentItem.color}
-                    showBadge={false}
-                    className="w-full h-full object-contain drop-shadow-sm"
-                  />
+                  <div className="absolute top-1.5 inset-x-2.5 sm:inset-x-3 h-1.5 rounded-full bg-white/70 pointer-events-none" />
+                  <span>{char}</span>
                 </motion.button>
-              </div>
+              );
+            })}
+          </div>
 
-              {/* Right Side: Clean Word Puzzle Channel + Compact Reset/Shuffle Actions */}
-              <div className="flex-1 min-w-0 flex flex-col gap-3 w-full">
-                <div className="flex items-center justify-end gap-1.5 px-1">
-                    <motion.button
-                      type="button"
-                      whileHover={{ scale: 1.08, rotate: 12 }}
-                      whileTap={{ scale: 0.92 }}
-                      onClick={handleResetCurrent}
-                      aria-label="Ulangi tebakan kata"
-                      className="w-9 h-9 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 border-b-3 border-b-amber-600 text-[#0F172A] shadow-sm cursor-pointer flex items-center justify-center"
-                    >
-                      <RotateCcw size={16} aria-hidden="true" className="stroke-[2.5]" />
-                    </motion.button>
-                    <motion.button
-                      type="button"
-                      whileHover={{ scale: 1.08 }}
-                      whileTap={{ scale: 0.92 }}
-                      onClick={handleNextWord}
-                      aria-label="Acak kata baru"
-                      className="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-300 border-b-3 border-b-emerald-800 text-white shadow-sm cursor-pointer flex items-center justify-center"
-                    >
-                      <Shuffle size={16} aria-hidden="true" className="stroke-[2.5]" />
-                    </motion.button>
-                </div>
-
-                {/* Recessed Dark-Wood Puzzle Channel Holding Word Blocks */}
-                <div className="bg-[#6B3408]/45 border-2 border-[#4E2304]/55 rounded-2xl px-2.5 py-3 sm:px-3.5 sm:py-4 md:px-5 md:py-5 shadow-inner flex items-center justify-center gap-1.5 sm:gap-2 md:gap-2.5 lg:gap-3 flex-nowrap">
-                  {currentWordChars.map((char, index) => {
-                    const isMissing = missingIndices.includes(index);
-                    const isSolved = solvedIndices.includes(index);
-                    const isActiveSlot = index === activeMissingIndex;
-                    const isTapped = tappedTileIdx === index;
-
-                    if (isMissing) {
-                      return (
-                        <motion.div
-                          key={`missing-${index}`}
-                          ref={isActiveSlot ? activeSlotRef : null}
-                          animate={
-                            isSolved
-                              ? { scale: [0.55, 1.18, 0.96, 1], y: [6, -4, 0] }
-                              : isActiveSlot
-                              ? {
-                                  scale: isDraggingAny ? [1.06, 1.14, 1.06] : [1, 1.04, 1],
-                                  y: [0, -3, 0],
-                                }
-                              : {}
-                          }
-                          transition={
-                            isSolved
-                              ? { duration: 0.45, ease: "easeOut" }
-                              : isActiveSlot
-                              ? {
-                                  duration: isDraggingAny ? 0.8 : 1.8,
-                                  repeat: Infinity,
-                                  ease: "easeInOut",
-                                }
-                              : { duration: 0.25 }
-                          }
-                          className={`relative w-11 h-14 sm:w-12 sm:h-16 md:w-14 md:h-20 lg:w-16 lg:h-20 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center font-display font-black text-2xl sm:text-3xl md:text-4xl transition-all select-none ${
-                            isSolved
-                              ? "bg-gradient-to-b from-[#10B981] to-[#047857] border-2 border-emerald-200 border-b-[6px] border-b-[#065F46] text-white shadow-lg"
-                              : isActiveSlot
-                              ? isDraggingAny
-                                ? "bg-gradient-to-b from-[#FFFBEB] via-[#FEF08A] to-[#FDE047] border-3 border-dashed border-amber-500 shadow-[0_0_32px_rgba(253,224,71,1)] scale-105"
-                                : "bg-gradient-to-b from-[#FFFBEB] to-[#FEF08A] border-3 border-amber-400 border-b-[6px] border-b-amber-600 shadow-[0_0_24px_rgba(253,224,71,0.9)]"
-                              : "bg-[#78350F]/45 border-2 border-dashed border-[#FDE68A]/80"
-                          }`}
-                        >
-                          {isSolved ? (
-                            <>
-                              <span>{char}</span>
-                              <span
-                                aria-hidden="true"
-                                className="absolute -top-1.5 -right-1.5 w-4.5 h-4.5 rounded-full bg-amber-400 border border-white flex items-center justify-center text-[#0F172A] shadow-xs"
-                              >
-                                <Check size={10} strokeWidth={3.5} />
-                              </span>
-                            </>
-                          ) : isActiveSlot ? (
-                            <span className="font-display font-black text-3xl md:text-4xl text-[#B45309] animate-pulse">
-                              _
-                            </span>
-                          ) : (
-                            <span className="font-display font-black text-2xl md:text-3xl text-[#FDE68A]/75">
-                              _
-                            </span>
-                          )}
-                        </motion.div>
-                      );
-                    }
-
-                    return (
-                      <motion.button
-                        key={`known-${index}`}
-                        type="button"
-                        onClick={() => handleTileClick(index, char)}
-                        whileHover={{ scale: 1.05, y: -3 }}
-                        animate={
-                          isCorrect
-                            ? { y: [0, -10, 0], scale: [1, 1.06, 1] }
-                            : isTapped
-                            ? { y: [-8, 0], scale: [1, 1.1, 1] }
-                            : {}
-                        }
-                        transition={
-                          isCorrect
-                            ? { delay: index * 0.08, duration: 0.5, ease: "easeOut" }
-                            : isTapped
-                            ? { duration: 0.35, ease: "easeOut" }
-                            : {}
-                        }
-                        aria-label={`Huruf ${char}`}
-                        className="relative w-11 h-14 sm:w-12 sm:h-16 md:w-14 md:h-20 lg:w-16 lg:h-20 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border-2 border-amber-200 border-b-[6px] border-b-amber-300 text-[#0F172A] shadow-md flex items-center justify-center font-display font-black text-2xl sm:text-3xl md:text-4xl select-none cursor-pointer"
-                      >
-                        {char}
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* ZONE 2: Lower Contrasting Recessed Ivory-Emerald Answer Choice Dock */}
-          <div className="mt-4 md:mt-5 bg-[#FFFDF9]/95 border-4 border-emerald-200 border-b-[8px] border-b-emerald-400 rounded-[2rem] px-5 sm:px-6 py-3 sm:py-3.5 shadow-[0_14px_28px_rgba(6,78,59,0.28)] flex items-center justify-center gap-3 md:gap-5 z-20 shrink-0">
+          {/* DOCK: Compact Contrasting Ivory-Emerald Answer Choice Dock */}
+          <div className="mt-2.5 sm:mt-3 bg-[#FFFDF9]/95 border-3 sm:border-4 border-emerald-200 border-b-[6px] sm:border-b-[8px] border-b-emerald-400 rounded-[1.75rem] sm:rounded-[2rem] px-3.5 sm:px-5 py-2 sm:py-2.5 shadow-[0_14px_28px_rgba(6,78,59,0.28)] flex items-center justify-center gap-2.5 sm:gap-4 z-20 shrink-0">
             {options.map((letter, optIdx) => {
               const isMatchingTarget = isCorrect && letter === expectedLetter;
               const isWobble = wobbleLetter === letter;
@@ -841,7 +861,7 @@ export default function MelengkapiKataView() {
               return (
                 <div
                   key={`${letter}-${optIdx}`}
-                  className="p-1.5 rounded-2xl bg-emerald-50/90 border border-emerald-100 shadow-inner"
+                  className="p-1 sm:p-1.5 rounded-2xl bg-emerald-50/90 border border-emerald-100 shadow-inner"
                 >
                   <motion.div
                     drag={!isAnswered && !isChampion}
@@ -889,13 +909,13 @@ export default function MelengkapiKataView() {
                     role="button"
                     tabIndex={0}
                     aria-label={`Pilih atau tarik huruf ${letter}`}
-                    className={`w-16 h-18 md:w-18 md:h-20 rounded-2xl font-display font-black text-3xl md:text-4xl border-3 border-b-[6px] active:border-b-1 active:translate-y-1 transition-shadow flex items-center justify-center select-none cursor-grab active:cursor-grabbing shadow-md relative touch-none ${
+                    className={`w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] shrink-0 aspect-square rounded-2xl font-display font-black text-2xl sm:text-3xl md:text-4xl border-3 border-b-[6px] active:border-b-1 active:translate-y-1 transition-shadow flex items-center justify-center select-none cursor-grab active:cursor-grabbing shadow-md relative touch-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 ${
                       isMatchingTarget
                         ? "bg-gradient-to-b from-[#10B981] to-[#047857] border-emerald-200 border-b-[#065F46] text-white"
                         : `bg-gradient-to-b ${palette.bg} ${palette.border} ${palette.shadow} text-[#0F172A]`
                     }`}
                   >
-                    <div className="absolute top-1 inset-x-3 h-1 bg-white/50 rounded-full pointer-events-none" />
+                    <div className="absolute top-1 inset-x-2.5 sm:inset-x-3 h-1 bg-white/50 rounded-full pointer-events-none" />
                     <span>{letter}</span>
                   </motion.div>
                 </div>
@@ -905,8 +925,8 @@ export default function MelengkapiKataView() {
         </div>
       )}
 
-      {/* ── 3. Grounded Bottom Mascots (Zero Speech Bubble) ── */}
-      <div className="fixed bottom-1 left-4 sm:left-8 z-20 select-none flex flex-col items-center pointer-events-none">
+      {/* ── 3. Grounded Bottom Mascots on Lush Green Meadow Hills (Zero Speech Bubbles) ── */}
+      <div className="fixed bottom-1 left-3 sm:left-6 z-20 select-none flex flex-col items-center pointer-events-none">
         <div className="relative flex flex-col items-center">
           <div className="absolute -bottom-2 w-32 sm:w-36 md:w-44 h-8 sm:h-10 bg-gradient-to-b from-[#22C55E] via-[#16A34A] to-[#15803D] rounded-t-full border-t-2 border-emerald-300 shadow-md z-0" />
           <motion.img
@@ -914,33 +934,7 @@ export default function MelengkapiKataView() {
             alt="Maskot Saka"
             draggable="false"
             onClick={handleMascotTap}
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.92 }}
-            animate={
-              isAnswered || isMascotCheering
-                ? { y: [-16, 0, -8, 0], scale: [1, 1.06, 1] }
-                : { y: [0, -3, 0] }
-            }
-            transition={{
-              duration: isAnswered || isMascotCheering ? 0.6 : 3.0,
-              repeat: isAnswered || isMascotCheering ? 2 : Infinity,
-              ease: "easeInOut",
-            }}
-            className="h-28 sm:h-34 md:h-40 w-auto object-contain object-bottom pointer-events-auto cursor-pointer select-none drop-shadow-lg relative z-10"
-          />
-          <div className="w-20 sm:w-24 h-3 bg-black/25 rounded-full blur-[2px] -mt-1 relative z-10 pointer-events-none" />
-        </div>
-      </div>
-
-      <div className="fixed bottom-1 right-4 sm:right-8 z-20 select-none flex flex-col items-center pointer-events-none">
-        <div className="relative flex flex-col items-center">
-          <div className="absolute -bottom-2 w-32 sm:w-36 md:w-44 h-8 sm:h-10 bg-gradient-to-b from-[#22C55E] via-[#16A34A] to-[#15803D] rounded-t-full border-t-2 border-emerald-300 shadow-md z-0" />
-          <motion.img
-            src="/assets/icon-tika-utama.png"
-            alt="Maskot Tika"
-            draggable="false"
-            onClick={handleMascotTap}
-            whileHover={{ scale: 1.06 }}
+            whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.92 }}
             animate={
               isAnswered || isMascotCheering
@@ -948,14 +942,42 @@ export default function MelengkapiKataView() {
                 : { y: [0, -3, 0] }
             }
             transition={{
-              duration: isAnswered || isMascotCheering ? 0.6 : 3.2,
+              duration: isAnswered || isMascotCheering ? 0.65 : 3.2,
+              repeat: isAnswered || isMascotCheering ? 2 : Infinity,
+              ease: "easeInOut",
+            }}
+            className="h-28 sm:h-36 md:h-40 max-h-[175px] w-auto object-contain object-bottom drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)] pointer-events-auto cursor-pointer relative z-10"
+            style={{ imageRendering: "-webkit-optimize-contrast" }}
+          />
+          <div className="w-20 sm:w-24 h-3 bg-[#064E3B]/35 rounded-full blur-[2px] -mt-1 relative z-10 pointer-events-none" />
+        </div>
+      </div>
+
+      <div className="fixed bottom-1 right-3 sm:right-6 z-20 select-none flex flex-col items-center pointer-events-none">
+        <div className="relative flex flex-col items-center">
+          <div className="absolute -bottom-2 w-32 sm:w-36 md:w-44 h-8 sm:h-10 bg-gradient-to-b from-[#22C55E] via-[#16A34A] to-[#15803D] rounded-t-full border-t-2 border-emerald-300 shadow-md z-0" />
+          <motion.img
+            src="/assets/icon-tika-utama.png"
+            alt="Maskot Tika"
+            draggable="false"
+            onClick={handleMascotTap}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.92 }}
+            animate={
+              isAnswered || isMascotCheering
+                ? { y: [-20, 0, -12, 0], scale: [1, 1.06, 1] }
+                : { y: [0, -3, 0] }
+            }
+            transition={{
+              duration: isAnswered || isMascotCheering ? 0.65 : 3.5,
               repeat: isAnswered || isMascotCheering ? 2 : Infinity,
               ease: "easeInOut",
               delay: 0.1,
             }}
-            className="h-28 sm:h-34 md:h-40 w-auto object-contain object-bottom pointer-events-auto cursor-pointer select-none drop-shadow-lg relative z-10"
+            className="h-28 sm:h-36 md:h-40 max-h-[175px] w-auto object-contain object-bottom drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)] pointer-events-auto cursor-pointer relative z-10"
+            style={{ imageRendering: "-webkit-optimize-contrast" }}
           />
-          <div className="w-20 sm:w-24 h-3 bg-black/25 rounded-full blur-[2px] -mt-1 relative z-10 pointer-events-none" />
+          <div className="w-20 sm:w-24 h-3 bg-[#064E3B]/35 rounded-full blur-[2px] -mt-1 relative z-10 pointer-events-none" />
         </div>
       </div>
 
