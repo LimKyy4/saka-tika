@@ -27,18 +27,29 @@ import {
 import { ShuffleQueue } from "../../utils/shuffleQueue.js";
 import WordIllustration from "../../components/illustrations/WordIllustration.jsx";
 
-// Curated unambiguous everyday Indonesian objects & animals (all have PNG assets)
+// Curated unambiguous everyday Indonesian objects & animals strictly matching assets/Gambar
 const COMMON_EVERYDAY_WORDS = [
-  "APEL", "AYAM", "AWAN",
-  "BOLA", "BUKU", "CERI",
-  "DADU", "DAUN", "GAJAH",
-  "GITAR", "IKAN", "JERUK",
-  "KUCING", "KUDA", "LAMPU",
-  "MOBIL", "NANAS", "PISANG",
-  "RODA", "ROTI", "RUMAH",
-  "SAPI", "SUSU", "TOPI",
-  "ULAR", "WORTEL", "YOYO",
-  "ZEBRA",
+  "APEL", "AWAN", "AYAM",
+  "BALON", "BOLA", "BUKU",
+  "CABAI", "CERI", "DADU",
+  "DAUN", "DOMBA", "ELANG",
+  "EMBER", "FERI", "FOTO",
+  "GAJAH", "GELAS", "GITAR",
+  "HUJAN", "IKAN", "ISTANA",
+  "ITIK", "JAGUNG", "JAM",
+  "JERUK", "KASUR", "KUCING",
+  "LAMPU", "LEBAH", "MANGGA",
+  "MOBIL", "NANAS", "NUGGET",
+  "NYAMUK", "OBAT", "OBOR",
+  "PAYUNG", "PISANG", "QUOKKA",
+  "QURAN", "RODA", "ROTI",
+  "RUMAH", "SAPI", "SEPATU",
+  "SUSU", "TELUR", "TOMAT",
+  "TOPI", "UDANG", "ULAR",
+  "ULAT", "VAS", "VESPA",
+  "VIOLIN", "WAJAN", "WAYANG",
+  "WORTEL", "XERUS", "YACHT",
+  "YOYO", "ZAITUN", "ZEBRA",
 ];
 
 export default function MengetikHurufView() {
