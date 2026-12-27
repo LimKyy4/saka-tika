@@ -17,6 +17,7 @@ import {
 import { useAudio } from "../../context/AudioContext.jsx";
 import { ALPHABET_DATA } from "../../data/masterDataset.js";
 import LetterCanvas from "../../components/canvas/LetterCanvas.jsx";
+import { speakCorrect, speakRetry } from "../../utils/speechEngine.js";
 
 const DEFAULT_INK_COLOR = "#2563EB";
 
@@ -118,6 +119,7 @@ export default function MenulisHurufView() {
     const letterStepStart = idx * 2;
     if (letterStepStart > pairedMaxStep) {
       playSfx("error");
+      speakRetry();
       setWobbleIdx(idx);
       setTimeout(() => setWobbleIdx(null), 500);
       return;
@@ -197,6 +199,7 @@ export default function MenulisHurufView() {
     (completedChar) => {
       playSfx("fanfare");
       playSfx("success");
+      speakCorrect();
 
       confetti({
         particleCount: 85,

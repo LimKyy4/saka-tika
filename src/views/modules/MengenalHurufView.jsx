@@ -30,6 +30,7 @@ import {
 } from "../../data/abcSongTimeline.js";
 import BlueStorybookBackground from "../../components/background/BlueStorybookBackground.jsx";
 import WordIllustration from "../../components/illustrations/WordIllustration.jsx";
+import { speakLetter, speakExample, stopVoice } from "../../utils/speechEngine.js";
 
 // Balanced 4-row arrangement: 7 + 7 + 6 + 6
 const ALPHABET_ROWS = [
@@ -365,6 +366,7 @@ export default function MengenalHurufView() {
 
   // Start /audio/lagu-abc.mp3 immediately with zero-latency Web Audio buffer (or preloaded HTMLAudio fallback)
   const startAbcSong = useCallback(() => {
+    stopVoice();
     stopAbcSong(false);
     setSelectedLetter(null);
     setCelebrationState(null);
@@ -514,11 +516,15 @@ export default function MengenalHurufView() {
 
   const handleCardClick = useCallback(
     (letterObj) => {
+      const wasSongMode = isSongMode;
       if (isSongMode) {
         stopAbcSong(true);
       }
 
       playSfx("click");
+      if (!wasSongMode) {
+        speakLetter(letterObj.letter);
+      }
       setSelectedLetter(letterObj);
       markLetterVisited(letterObj);
     },
@@ -555,6 +561,7 @@ export default function MengenalHurufView() {
 
       playSfx("click");
       const nextLetterObj = ALPHABET_DATA[newIndex];
+      speakLetter(nextLetterObj.letter);
       setSelectedLetter(nextLetterObj);
       markLetterVisited(nextLetterObj);
     },
@@ -563,6 +570,7 @@ export default function MengenalHurufView() {
 
   const handleCloseDetailModal = useCallback(() => {
     playSfx("click");
+    stopVoice();
     setSelectedLetter(null);
     if (pendingAlphabetCelebrationRef.current) {
       pendingAlphabetCelebrationRef.current = false;
@@ -938,6 +946,10 @@ function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
     (idx = 0) => {
       clearTimers();
       playSfx("click");
+      const ex = examples[idx];
+      if (ex?.illustrationKey) {
+        speakExample(letterObj.letter, ex.illustrationKey);
+      }
       setActiveHighlightIndex(idx);
 
       const timer = setTimeout(() => {
@@ -945,7 +957,7 @@ function LetterDetailModal({ letterObj, onClose, onNavigate, playSfx }) {
       }, 1100);
       sequenceTimersRef.current.push(timer);
     },
-    [playSfx, clearTimers]
+    [playSfx, clearTimers, examples, letterObj.letter]
   );
 
   useEffect(() => {

@@ -8,6 +8,7 @@ import { LogOut, Play } from "lucide-react";
 import { useGame } from "../context/GameContext.jsx";
 import { useAudio } from "../context/AudioContext.jsx";
 import { playXylophoneNote } from "../utils/soundSynthesizer.js";
+import { speakHomeIntro } from "../utils/speechEngine.js";
 import GameLandscapeBackground from "../components/background/GameLandscapeBackground.jsx";
 import SakaMascot from "../components/illustrations/SakaMascot.jsx";
 import TikaMascot from "../components/illustrations/TikaMascot.jsx";
@@ -38,6 +39,7 @@ export default function HomeView() {
 
   const handleStart = () => {
     playSfx("fanfare");
+    speakHomeIntro();
     navigateTo("/menu");
   };
 

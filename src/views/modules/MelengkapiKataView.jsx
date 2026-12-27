@@ -29,6 +29,7 @@ import {
 } from "../../utils/soundSynthesizer.js";
 import { ShuffleQueue } from "../../utils/shuffleQueue.js";
 import WordIllustration from "../../components/illustrations/WordIllustration.jsx";
+import { speakCorrect, speakRetry } from "../../utils/speechEngine.js";
 
 const TOTAL_QUESTIONS = 5;
 
@@ -365,6 +366,7 @@ export default function MelengkapiKataView() {
 
           playSuccessSound();
           playFanfareSound();
+          speakCorrect();
           if (typeof addStars === "function") addStars(1);
 
           triggerConfettiRockets();
@@ -384,6 +386,7 @@ export default function MelengkapiKataView() {
         }
       } else {
         playRubberBoingSound();
+        speakRetry();
         setWobbleLetter(letter);
         setTimeout(() => setWobbleLetter(null), 450);
       }

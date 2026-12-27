@@ -66,7 +66,7 @@ export default function TopControlBar() {
               playSfx("click");
               toggleBgm();
             }}
-            aria-label={isBgmEnabled ? "Matikan Musik Latar" : "Nyalakan Musik Latar"}
+            aria-label={isBgmEnabled ? "Matikan Musik dan Suara" : "Nyalakan Musik dan Suara"}
             className={`w-12 h-12 sm:w-13 sm:h-13 rounded-full border-2 border-white shadow-lg flex items-center justify-center cursor-pointer select-none transition-all ${
               isBgmEnabled
                 ? "bg-gradient-to-b from-sky-400 to-sky-500 border-b-4 border-b-sky-700 shadow-[0_6px_0_rgba(3,105,161,0.38),0_10px_16px_rgba(0,0,0,0.12)]"
@@ -185,7 +185,7 @@ export default function TopControlBar() {
             playSfx("click");
             toggleBgm();
           }}
-          aria-label={isBgmEnabled ? "Matikan Musik Latar" : "Nyalakan Musik Latar"}
+          aria-label={isBgmEnabled ? "Matikan Musik dan Suara" : "Nyalakan Musik dan Suara"}
           className={`w-12 h-12 sm:w-13 sm:h-13 rounded-full border-2 border-white shadow-lg flex items-center justify-center cursor-pointer select-none transition-all ${
             isBgmEnabled
               ? "bg-gradient-to-b from-sky-400 to-sky-500 border-b-4 border-b-sky-700 shadow-[0_6px_0_rgba(3,105,161,0.38),0_10px_16px_rgba(0,0,0,0.12)]"

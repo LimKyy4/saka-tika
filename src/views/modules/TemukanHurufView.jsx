@@ -8,7 +8,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
-import { Shuffle, Check, Sparkles, Play } from "lucide-react";
+import { Shuffle, Check, Sparkles, Play, Volume2 } from "lucide-react";
 
 import { useGame } from "../../context/GameContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
@@ -26,6 +26,12 @@ import {
   playAmbientRippleSound,
 } from "../../utils/soundSynthesizer.js";
 import { ShuffleQueue } from "../../utils/shuffleQueue.js";
+import {
+  speakFindLetter,
+  speakCorrect,
+  speakRetry,
+  stopVoice,
+} from "../../utils/speechEngine.js";
 import {
   AnimatedButterfly,
   AnimatedBird,
@@ -191,9 +197,17 @@ export default function TemukanHurufView() {
     setMascotAnimationState("idle");
   }, []);
 
+  const isFirstRoundRef = useRef(true);
+
   useEffect(() => {
     setupRound(targetLetter);
+    const delayMs = isFirstRoundRef.current ? 750 : 350;
+    isFirstRoundRef.current = false;
+    const speakTimer = setTimeout(() => {
+      speakFindLetter(targetLetter);
+    }, delayMs);
     return () => {
+      clearTimeout(speakTimer);
       if (autoAdvanceTimer.current) clearTimeout(autoAdvanceTimer.current);
       if (confettiRafRef.current) {
         cancelAnimationFrame(confettiRafRef.current);
@@ -201,6 +215,10 @@ export default function TemukanHurufView() {
       }
     };
   }, [targetLetter, setupRound]);
+
+  useEffect(() => {
+    return () => stopVoice();
+  }, []);
 
   // Multi-angle confetti fireworks (~1.2s)
   const fireFireworksRockets = () => {
@@ -355,6 +373,7 @@ export default function TemukanHurufView() {
             setRoundComplete(true);
             playSuccessSound();
             playFanfareSound();
+            speakCorrect();
             if (typeof addStars === "function") addStars(1);
 
             fireFireworksRockets();
@@ -371,6 +390,7 @@ export default function TemukanHurufView() {
     } else {
       // Gentle rubbery bounce + jelly wobble on distractor tap (non-punitive)
       playRubberBoingSound();
+      speakRetry();
       setWobbleId(bubble.id);
       setTimeout(() => setWobbleId(null), 500);
 
@@ -401,6 +421,7 @@ export default function TemukanHurufView() {
   const handleSpeakTarget = (e) => {
     e?.stopPropagation();
     if (typeof playSfx === "function") playSfx("click");
+    speakFindLetter(targetLetter);
   };
 
   // 18 Rising translucent micro soap bubbles kept well within inner horizontal bounds
@@ -673,17 +694,30 @@ export default function TemukanHurufView() {
               })}
             </div>
 
-            {/* 4. Circular Shuffle / New Letter Button */}
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.1, y: -2 }}
-              whileTap={{ scale: 0.92, y: 2 }}
-              onClick={handleNextRound}
-              aria-label="Ganti ke huruf target acak berikutnya"
-              className="w-11 h-11 rounded-full bg-white hover:bg-slate-50 border-2 border-slate-200 border-b-4 border-b-slate-300 text-slate-700 shadow-sm cursor-pointer flex items-center justify-center active:border-b-2 active:translate-y-1 flex-shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
-            >
-              <Shuffle size={18} aria-hidden="true" className="stroke-[2.5]" />
-            </motion.button>
+            {/* 4. Repeat Voice Speaker & Circular Shuffle / New Letter Buttons */}
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.1, y: -2 }}
+                whileTap={{ scale: 0.92, y: 2 }}
+                onClick={handleSpeakTarget}
+                aria-label={`Ulangi suara cari huruf ${targetLetter}`}
+                className="w-11 h-11 rounded-full bg-gradient-to-b from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 border-2 border-white border-b-4 border-b-sky-700 text-white shadow-sm cursor-pointer flex items-center justify-center active:border-b-2 active:translate-y-1 flex-shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+              >
+                <Volume2 size={18} aria-hidden="true" className="stroke-[2.5]" />
+              </motion.button>
+
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.1, y: -2 }}
+                whileTap={{ scale: 0.92, y: 2 }}
+                onClick={handleNextRound}
+                aria-label="Ganti ke huruf target acak berikutnya"
+                className="w-11 h-11 rounded-full bg-white hover:bg-slate-50 border-2 border-slate-200 border-b-4 border-b-slate-300 text-slate-700 shadow-sm cursor-pointer flex items-center justify-center active:border-b-2 active:translate-y-1 flex-shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+              >
+                <Shuffle size={18} aria-hidden="true" className="stroke-[2.5]" />
+              </motion.button>
+            </div>
           </motion.div>
         </header>
 

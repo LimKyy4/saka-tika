@@ -7,6 +7,7 @@ import { useState, useCallback } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useGame } from "../context/GameContext.jsx";
 import { useAudio } from "../context/AudioContext.jsx";
+import { speakModuleName } from "../utils/speechEngine.js";
 
 // 5 Living Micro-World Diorama Components (ZERO EMOJIS, ZERO MASCOTS)
 import AlphabetStorybookDiorama from "../components/illustrations/dioramas/AlphabetStorybookDiorama.jsx";
@@ -479,6 +480,7 @@ export default function MainMenuView() {
       if (typeof playSfx === "function") {
         playSfx("fanfare");
       }
+      speakModuleName(route);
       if (typeof navigateTo === "function") {
         navigateTo(route);
       }

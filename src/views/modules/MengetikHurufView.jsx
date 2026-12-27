@@ -26,6 +26,7 @@ import {
 } from "../../utils/soundSynthesizer.js";
 import { ShuffleQueue } from "../../utils/shuffleQueue.js";
 import WordIllustration from "../../components/illustrations/WordIllustration.jsx";
+import { speakCorrect, speakRetry } from "../../utils/speechEngine.js";
 
 // Curated unambiguous everyday Indonesian objects & animals strictly matching assets/Gambar
 const COMMON_EVERYDAY_WORDS = [
@@ -182,6 +183,7 @@ export default function MengetikHurufView() {
           setIsWordComplete(true);
           playSuccessSound();
           playFanfareSound();
+          speakCorrect();
           if (typeof addStars === "function") addStars(1);
           triggerConfettiRockets();
 
@@ -196,6 +198,7 @@ export default function MengetikHurufView() {
         }
       } else {
         playRubberBoingSound();
+        speakRetry();
         setWobbleIndex(activeIndex);
         setTimeout(() => setWobbleIndex(null), 450);
       }

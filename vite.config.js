@@ -37,7 +37,7 @@ export default defineConfig({
               cacheName: 'saka-tika-media-cache',
               rangeRequests: true,
               expiration: {
-                maxEntries: 250,
+                maxEntries: 400,
                 maxAgeSeconds: 60 * 60 * 24 * 90,
               },
               cacheableResponse: {

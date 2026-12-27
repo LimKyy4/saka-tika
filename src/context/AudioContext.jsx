@@ -6,8 +6,12 @@
 import { createContext, useState, useEffect, useCallback, useMemo, useRef, useContext } from "react";
 import { Howl, Howler } from "howler";
 import * as synth from "../utils/soundSynthesizer.js";
+import { configureVoice, stopVoice } from "../utils/speechEngine.js";
 
 const AudioContext = createContext(null);
+
+const BGM_NORMAL_VOLUME = 0.28;
+const BGM_VOICE_DUCK_VOLUME = 0.06;
 
 // Playlist of normalized studio BGM tracks
 const BGM_PLAYLIST = [
@@ -34,6 +38,30 @@ export function AudioProvider({ children, isIntroActive = false }) {
   const bgmHowlRef = useRef(null);
   const synthControllerRef = useRef(null);
   const isUsingSynthFallbackRef = useRef(false);
+  const isBgmEnabledRef = useRef(isBgmEnabled);
+  const isVoiceSpeakingRef = useRef(false);
+
+  useEffect(() => {
+    isBgmEnabledRef.current = isBgmEnabled;
+  }, [isBgmEnabled]);
+
+  useEffect(() => {
+    configureVoice({
+      isEnabled: () => isBgmEnabledRef.current,
+      onSpeaking: (speaking) => {
+        isVoiceSpeakingRef.current = speaking;
+        const howl = bgmHowlRef.current;
+        if (!howl) return;
+        const targetVol = speaking ? BGM_VOICE_DUCK_VOLUME : BGM_NORMAL_VOLUME;
+        try {
+          howl.fade(howl.volume(), targetVol, speaking ? 120 : 280);
+        } catch {
+          howl.volume(targetVol);
+        }
+      },
+    });
+    return () => stopVoice();
+  }, []);
 
   // Stop active BGM (Howl or synth)
   const stopBgmInternal = useCallback(() => {
@@ -67,7 +95,7 @@ export function AudioProvider({ children, isIntroActive = false }) {
         src: [trackPath],
         html5: false,
         preload: true,
-        volume: 0.28,
+        volume: isVoiceSpeakingRef.current ? BGM_VOICE_DUCK_VOLUME : BGM_NORMAL_VOLUME,
         autoplay: true,
         onend: () => {
           // Auto rotate to next track in playlist
@@ -137,6 +165,7 @@ export function AudioProvider({ children, isIntroActive = false }) {
   // Manage BGM play/pause based on toggle state, intro state, song ducking, and browser audio permission
   useEffect(() => {
     if (isIntroActive || isBgmDucked || !hasInteracted) {
+      if (isBgmDucked) stopVoice();
       stopBgmInternal();
       return;
     }
@@ -144,6 +173,7 @@ export function AudioProvider({ children, isIntroActive = false }) {
     if (isBgmEnabled) {
       playTrackInternal(currentTrackIdxRef.current);
     } else {
+      stopVoice();
       stopBgmInternal();
     }
 
@@ -218,7 +248,12 @@ export function AudioProvider({ children, isIntroActive = false }) {
   const toggleBgm = useCallback(() => {
     synth.unlockAudio();
     setHasInteracted(true);
-    setIsBgmEnabled((prev) => !prev);
+    setIsBgmEnabled((prev) => {
+      const next = !prev;
+      isBgmEnabledRef.current = next;
+      if (!next) stopVoice();
+      return next;
+    });
   }, []);
 
   const toggleSfx = useCallback(() => {
